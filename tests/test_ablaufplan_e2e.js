@@ -623,6 +623,26 @@ test("Aktive Effekte", "Team-agnostische Erweiterbarkeit: Neues eigenes Team mit
   assert.strictEqual(env.run(`getActiveEffectsForSlot(getSlot('slot1'), 'wp2').stepCEffects.some(e => e.id === 'doktrin_def')`), false);
 });
 
+test("App-Flow", "Gegnerliste erscheint erst nach Archetyp-Wahl als kompaktes Dropdown statt offener 50er-Liste", () => {
+  const env = createAppEnv();
+  env.run(`state = defaultState(); state.screen = 'setup'; state.setupSection = 'overview'; render();`);
+  const beforeHtml = env.domMap["app-main"].innerHTML;
+  assert.ok(!beforeHtml.includes('id="enemy-team-select"'), "Dropdown darf erst nach Archetyp-Wahl erscheinen");
+  assert.ok(!beforeHtml.includes("Todeskorps (Krieg)"), "Offene 50-Team-Liste darf nicht mehr sichtbar sein");
+
+  // Select Archetype -> Dropdown appears with matching teams
+  env.run(`selectOpponentById('arch_elite', true);`);
+  const afterArch = env.domMap["app-main"].innerHTML;
+  assert.ok(afterArch.includes('id="enemy-team-select"'), "Dropdown #enemy-team-select muss nach Archetyp-Wahl erscheinen");
+  assert.ok(afterArch.includes("Engel des Todes"), "Passende Elite-Teams müssen im Dropdown stehen");
+
+  // Pick a specific team from the dropdown
+  const dd = env.registerDyn("enemy-team-select", null, { value: "todeskorps" });
+  env.run(`bindDynamicEvents();`);
+  dd.dispatch("change", { target: { value: "todeskorps" } });
+  assert.strictEqual(env.run(`state.enemyId`), "todeskorps");
+});
+
 // Print summary report
 const passed = results.filter(r => r.status === "PASS");
 const failed = results.filter(r => r.status === "FAIL");

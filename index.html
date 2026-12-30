@@ -1721,7 +1721,6 @@
         critOp: "secure",
         primaryOp: "tac", // "crit" | "kill" | "tac"
         enemyId: null,
-        enemyFilter: "all",
         enemySearch: "",
         enemyTracker: defaultEnemyTracker(null),
         mapType: "standard",
@@ -4113,18 +4112,13 @@
       const activeCrit = getActiveCritOp();
       const activeTac = getActiveTacOp();
       const q = (state.enemySearch || "").trim().toLowerCase();
-      const groupCounts = {
-        all: OPPONENTS.length,
-        Imperium: OPPONENTS.filter(o => o.group === "Imperium").length,
-        Chaos: OPPONENTS.filter(o => o.group === "Chaos").length,
-        Aeldari: OPPONENTS.filter(o => o.group === "Aeldari").length,
-        Xenos: OPPONENTS.filter(o => o.group === "Xenos").length
-      };
-      const filtered = OPPONENTS.filter(o => {
-        if (state.enemyFilter !== "all" && o.group !== state.enemyFilter) return false;
-        if (q && !(`${o.nameDe} ${o.nameEn} ${o.group}`).toLowerCase().includes(q)) return false;
-        return true;
-      });
+      const activeArchId = opp ? (opp.archetype || opp.id) : null;
+      const activeArchObj = activeArchId ? ARCHETYPES.find(a => a.id === activeArchId) : null;
+      const archTeams = activeArchId ? OPPONENTS.filter(o => o.archetype === activeArchId) : [];
+      const otherTeams = activeArchId ? OPPONENTS.filter(o => o.archetype !== activeArchId) : [];
+      const filtered = q
+        ? OPPONENTS.filter(o => (`${o.nameDe} ${o.nameEn} ${o.group}`).toLowerCase().includes(q))
+        : [];
       const teamRule = getPlayerTeamRules(state.playerTeamId);
       const equipNames = state.equip.map(eid => {
         const eq = EQUIPMENTS.find(e => e.id === eid);
@@ -4323,11 +4317,15 @@
               <div class="text-xs font-bold text-[var(--muted-foreground)]">Schnellwahl nach Gegner-Archetyp:</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                 ${ARCHETYPES.map(a => {
-                  const on = state.enemyId === a.id;
+                  const on = activeArchId === a.id;
+                  const count = OPPONENTS.filter(o => o.archetype === a.id).length;
                   return `
                     <button type="button" data-select-enemy="${a.id}"
-                      class="p-2.5 rounded-xl border text-left cursor-pointer transition ${on ? "border-2 border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]"}">
-                      <div class="text-xs font-bold">${on ? "✓ " : ""}${esc(a.name)}</div>
+                      class="p-2.5 rounded-xl border text-left cursor-pointer transition ${on ? "border-2 border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm" : "border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]"}">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="text-xs font-bold truncate">${on ? "✓ " : ""}${esc(a.name)}</span>
+                        <span class="shrink-0 text-xs font-semibold mono-num opacity-80">${count}</span>
+                      </div>
                       <div class="text-xs opacity-85 mt-0.5">${esc(a.sub)}</div>
                     </button>
                   `;
@@ -4335,23 +4333,45 @@
               </div>
             </div>
 
-            <!-- Search & Filter for All 50 Teams -->
+            <!-- Compact Opponent Dropdown (shown after selecting an Archetype) + Collapsible Quick Search -->
             <div class="pt-2.5 border-t border-[var(--border)] space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="tab-scroll flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
-                  ${[["all", `Alle (${groupCounts.all})`], ["Imperium", `Imperium (${groupCounts.Imperium})`], ["Chaos", `Chaos (${groupCounts.Chaos})`], ["Aeldari", `Aeldari (${groupCounts.Aeldari})`], ["Xenos", `Xenos (${groupCounts.Xenos})`]].map(([k, lbl]) => `
-                    <button type="button" data-efilter="${k}"
-                      class="px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer shrink-0 transition ${state.enemyFilter === k ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]" : "border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
-                      ${esc(lbl)}
-                    </button>
-                  `).join("")}
+              ${activeArchObj ? `
+                <div class="kt-tile p-3 rounded-xl grid grid-cols-1 md:grid-cols-3 gap-2.5 items-end">
+                  <div class="md:col-span-2 space-y-1">
+                    <label for="enemy-team-select" class="block text-xs font-bold text-[var(--primary)]">
+                      Gegner-Liste — ${esc(activeArchObj.name)} (${archTeams.length} passende Teams):
+                    </label>
+                    <select id="enemy-team-select"
+                      class="w-full bg-[var(--card)] border border-[var(--primary)] rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-[var(--foreground)] cursor-pointer">
+                      <option value="${activeArchObj.id}" ${state.enemyId === activeArchObj.id ? "selected" : ""}>★ Allgemeiner Archetyp: ${esc(activeArchObj.name)} (${esc(activeArchObj.sub)})</option>
+                      <optgroup label="${esc(activeArchObj.name)} (${archTeams.length} Teams)">
+                        ${archTeams.map(o => `<option value="${o.id}" ${state.enemyId === o.id ? "selected" : ""}>${esc(o.nameDe)} (${esc(o.models)} Mod. • ${esc(o.woundsLabel)} • ${esc(o.group)})</option>`).join("")}
+                      </optgroup>
+                      ${otherTeams.length ? `
+                        <optgroup label="Weitere Kill Teams (${otherTeams.length} Teams)">
+                          ${otherTeams.map(o => `<option value="${o.id}" ${state.enemyId === o.id ? "selected" : ""}>${esc(o.nameDe)} (${esc(o.models)} Mod. • ${esc(o.group)})</option>`).join("")}
+                        </optgroup>
+                      ` : ""}
+                    </select>
+                  </div>
+                  <div class="space-y-1">
+                    <label for="enemy-search" class="block text-xs font-semibold text-[var(--muted-foreground)]">Direktsuche (alle ${OPPONENTS.length} Teams):</label>
+                    <input id="enemy-search" type="search" value="${esc(state.enemySearch)}" placeholder="z. B. Krieg, LotD, Tau…"
+                      class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)]" />
+                  </div>
                 </div>
-                <input id="enemy-search" type="search" value="${esc(state.enemySearch)}" placeholder="Team suchen (z. B. Krieg, LotD, Tau…)"
-                  class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)]" />
-              </div>
+              ` : `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="text-[var(--muted-foreground)]">
+                    Wähle oben einen der <strong>5 Archetypen</strong>, um das passende Gegner-Dropdown zu öffnen — oder tippe direkt einen Teamnamen:
+                  </span>
+                  <input id="enemy-search" type="search" value="${esc(state.enemySearch)}" placeholder="Team direkt suchen (z. B. Krieg, LotD, Tau…)"
+                    class="w-full sm:w-72 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)]" />
+                </div>
+              `}
 
-              <div id="enemy-cards-container">
-                ${renderEnemyCardsInner(filtered)}
+              <div id="enemy-cards-container" class="${q ? "" : "hidden"} max-h-60 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--content)] p-2">
+                ${q ? renderEnemyCardsInner(filtered) : ""}
               </div>
             </div>
           </section>
@@ -6661,19 +6681,27 @@
       }
     }
 
+    function selectOpponentById(enemyId, clearSearch = false) {
+      if (!enemyId) return;
+      const valid = ARCHETYPES.some(a => a.id === enemyId) || OPPONENTS.some(o => o.id === enemyId);
+      if (!valid) return;
+      const prevEnemyId = state.enemyId;
+      state.enemyId = enemyId;
+      if (state.enemyId !== prevEnemyId) {
+        state.enemyTracker = defaultEnemyTracker(state.enemyId);
+      }
+      if (!state.rosterCustomized) {
+        const rec = computeRecommendation(state.enemyId, state.mapType, state.missionPack);
+        applySetup(rec.roster, rec.equip, rec.equipSub, rec.tacOp, false);
+      }
+      if (clearSearch) state.enemySearch = "";
+      render();
+    }
+
     function bindEnemySelectButtons(root) {
       (root || document).querySelectorAll("[data-select-enemy]").forEach(el => {
         el.addEventListener("click", () => {
-          const prevEnemyId = state.enemyId;
-          state.enemyId = el.dataset.selectEnemy;
-          if (state.enemyId !== prevEnemyId) {
-            state.enemyTracker = defaultEnemyTracker(state.enemyId);
-          }
-          if (!state.rosterCustomized) {
-            const rec = computeRecommendation(state.enemyId, state.mapType, state.missionPack);
-            applySetup(rec.roster, rec.equip, rec.equipSub, rec.tacOp, false);
-          }
-          render();
+          selectOpponentById(el.dataset.selectEnemy, true);
         });
       });
     }
@@ -7003,25 +7031,31 @@
         });
       });
 
-      document.querySelectorAll("[data-efilter]").forEach(el => {
-        el.addEventListener("click", () => { state.enemyFilter = el.dataset.efilter; render(); });
-      });
+      // Archetype-filtered Opponent Dropdown Menu
+      const enemyTeamSel = document.getElementById("enemy-team-select");
+      if (enemyTeamSel) {
+        enemyTeamSel.addEventListener("change", (e) => {
+          selectOpponentById(e.target.value, true);
+        });
+      }
 
-      // Fast targeted search update (updates ONLY #enemy-cards-container, zero focus loss!)
+      // Fast targeted search dropdown (shows #enemy-cards-container ONLY while typing, zero focus loss!)
       const es = document.getElementById("enemy-search");
       if (es) {
         es.addEventListener("input", (e) => {
           state.enemySearch = e.target.value;
           const q = state.enemySearch.trim().toLowerCase();
-          const filtered = OPPONENTS.filter(o => {
-            if (state.enemyFilter !== "all" && o.group !== state.enemyFilter) return false;
-            if (q && !(`${o.nameDe} ${o.nameEn} ${o.group}`).toLowerCase().includes(q)) return false;
-            return true;
-          });
           const box = document.getElementById("enemy-cards-container");
           if (box) {
-            box.innerHTML = renderEnemyCardsInner(filtered);
-            bindEnemySelectButtons(box);
+            if (!q) {
+              box.classList.add("hidden");
+              box.innerHTML = "";
+            } else {
+              const filtered = OPPONENTS.filter(o => (`${o.nameDe} ${o.nameEn} ${o.group}`).toLowerCase().includes(q));
+              box.classList.remove("hidden");
+              box.innerHTML = renderEnemyCardsInner(filtered);
+              bindEnemySelectButtons(box);
+            }
           }
         });
       }
