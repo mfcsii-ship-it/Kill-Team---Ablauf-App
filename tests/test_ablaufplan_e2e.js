@@ -655,6 +655,46 @@ test("App-Flow", "Gegner-Dropdown zeigt für jeden der 5 Archetypen ausschließl
   assert.strictEqual(env.run(`state.enemyId`), "legion_of_the_damned");
 });
 
+test("App-Flow", "Kompakt-Modus (Progressive Disclosure): Standard aktiv, Toggle öffnet alle Details & aktive Gegenmaßnahmen klappen automatisch auf", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.tab = 'wp2';
+    state.wp2.initClaimed = 'give'; state.wp2.readyAll = true; state.wp2.readyRwHand = true;
+    state.wp2.readySmoke = true; state.wp2.iconChecked = true; state.wp2.rw2 = 'slot0';
+    state.wp2.stepCDone = true; state.wp2.stepExpanded = { d: true };
+    state.wp2.ploys = { blut: true };
+    render();
+  `);
+  assert.strictEqual(env.run(`state.compactMode`), true, "compactMode muss standardmäßig true sein");
+  const compactHtml = env.domMap["app-main"].innerHTML;
+  assert.ok(compactHtml.includes("⊞ Alle Details öffnen"), "Toggle-Button muss im Kompakt-Modus 'Alle Details öffnen' zeigen");
+  assert.ok(compactHtml.includes("kt-fold"), "Progressive-Disclosure-Drawers (kt-fold) fehlen");
+  assert.ok(compactHtml.includes("Zug-Plan:"), "Zug-Plan-Vorschau fehlt");
+
+  // Click [data-toggle-compact] -> switches compactMode to false & opens drawers
+  const toggleBtn = env.registerDyn("btn-toggle-compact", "[data-toggle-compact]", { dataset: { toggleCompact: "1" } });
+  env.run(`bindDynamicEvents();`);
+  toggleBtn.dispatch("click");
+  assert.strictEqual(env.run(`state.compactMode`), false, "Klick auf Toggle muss compactMode auf false schalten");
+  const expandedHtml = env.domMap["app-main"].innerHTML;
+  assert.ok(expandedHtml.includes("⊟ Kompakt-Ansicht"), "Toggle-Button muss im Detail-Modus 'Kompakt-Ansicht' zeigen");
+  assert.ok(expandedHtml.includes('class="kt-fold rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs" open'), "Zug-Plan-Drawer muss im Detail-Modus open sein");
+
+  // Switch back to compactMode=true (fresh DOM node after innerHTML re-render) and mark all alive operatives as 'used' -> Counteractions auto-open!
+  env.clearDyn();
+  const toggleBtn2 = env.registerDyn("btn-toggle-compact", "[data-toggle-compact]", { dataset: { toggleCompact: "1" } });
+  env.run(`bindDynamicEvents();`);
+  toggleBtn2.dispatch("click");
+  assert.strictEqual(env.run(`state.compactMode`), true);
+  env.run(`
+    state.roster.forEach(s => { state.wp2.opStatus[s.slotId] = 'used'; });
+    render();
+  `);
+  const counterHtml = env.domMap["app-main"].innerHTML;
+  assert.ok(counterHtml.includes("★ JETZT BEREIT"), "Gegenmaßnahmen-Badge muss aktiv sein");
+  assert.ok(/<details class="kt-fold[^"]*border-\[var\(--accent\)\]" open>/.test(counterHtml), "Aktive Gegenmaßnahmen müssen auch im Kompakt-Modus automatisch aufgeklappt sein");
+});
+
 // Print summary report
 const passed = results.filter(r => r.status === "PASS");
 const failed = results.filter(r => r.status === "FAIL");

@@ -273,6 +273,25 @@
       filter: grayscale(0.45);
     }
 
+    /* Streamlined 1-click Progressive Disclosure Drawers */
+    body.kt-shell details.kt-fold > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+    }
+    body.kt-shell details.kt-fold > summary::-webkit-details-marker {
+      display: none;
+    }
+    body.kt-shell details.kt-fold > summary .kt-chev {
+      display: inline-block;
+      transition: transform 150ms ease;
+      color: var(--muted-foreground);
+    }
+    body.kt-shell details.kt-fold[open] > summary .kt-chev {
+      transform: rotate(90deg);
+      color: var(--primary);
+    }
+
     .tab-scroll { scrollbar-width: none; -ms-overflow-style: none; }
     .tab-scroll::-webkit-scrollbar { display: none; }
     .mono-num { font-variant-numeric: tabular-nums; }
@@ -1734,6 +1753,7 @@
         sp: 0, // Tac Op SP (0..6)
         enemyTotalSp: null, // optional manual opponent final SP (null or 0..21)
         oppMode: "normal", // "normal" | "turtle"
+        compactMode: true, // true = streamlined table view (details 1-click away), false = all details expanded
         enemyBarOpen: false,
         consumablesUsed: { smoke: 0, stun: 0, frag: 0, krak: 0, breach: 0 },
         opLive: defaultOpLive(roster),
@@ -1787,6 +1807,7 @@
       if (!pk.tacOps.includes(merged.tacOp)) merged.tacOp = pk.tacOps[0];
       if (!["crit", "kill", "tac"].includes(merged.primaryOp)) merged.primaryOp = "tac";
       if (!["normal", "turtle"].includes(merged.oppMode)) merged.oppMode = "normal";
+      merged.compactMode = parsed.compactMode === false ? false : true;
 
       const bpNum = Number(merged.bp);
       merged.bp = Number.isFinite(bpNum) ? Math.max(0, Math.min(99, Math.round(bpNum))) : 2;
@@ -2695,72 +2716,69 @@
     function renderActiveEffectsBoardHtml(wpKey) {
       const items = getActiveRoundEffectsSummary(wpKey);
       const activeCount = items.filter(i => !i.expired).length;
+      const openAttr = !state.compactMode ? "open" : "";
 
       if (items.length === 0) {
         return `
-          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="text-[var(--muted-foreground)]">
-              <strong class="text-[var(--foreground)]">⚡ Aktive Strategielisten-Effekte (${wpKey.toUpperCase()}):</strong>
-              Aktuell keine Strategielist / kein Manöver aus Schritt C aktiv — feste Mal- &amp; Kämpfer-Trigger siehst du direkt auf jeder Kämpferkarte unten.
-            </div>
+          <div class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)]">
+              <strong class="text-[var(--foreground)]">⚡ Schritt-C-Effekte (${wpKey.toUpperCase()}):</strong> Keine Strategielist aktiv.
+            </span>
             <button type="button" data-step-toggle="c"
               class="px-2.5 py-1 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-bold cursor-pointer shrink-0">
-              ↑ Schritt C öffnen
+              ↑ Schritt C
             </button>
           </div>
         `;
       }
 
       return `
-        <div id="step-d-effects-board" class="kt-effects-board rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div id="step-d-effects-board" class="kt-effects-board rounded-2xl p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
               <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)]">
                 ⚡ AKTIVE EFFEKTE (${wpKey.toUpperCase()})
               </span>
-              <span class="text-xs sm:text-sm font-bold text-[var(--foreground)]">
-                Aus Schritt C — beim Beschuss &amp; Nahkampf nicht vergessen!
-              </span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
               <span class="px-2 py-0.5 rounded-full border border-[var(--primary)] text-[var(--primary)] bg-[var(--content)] text-xs font-bold mono-num">
                 ${activeCount} aktiv
               </span>
-              <button type="button" data-step-toggle="c"
-                class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">
-                ↑ Schritt C
-              </button>
             </div>
+            <button type="button" data-step-toggle="c"
+              class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0">
+              ↑ Schritt C
+            </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
             ${items.map(eff => {
               const trig = EFFECT_TRIGGERS[eff.trigger] || EFFECT_TRIGGERS.passive;
               const targetChips = eff.allAliveCovered
-                ? `<span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-bold text-[var(--foreground)]">Alle ${eff.activeTargets.length} aktiven Kämpfer</span>`
+                ? `<span class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--foreground)]">Alle ${eff.activeTargets.length}</span>`
                 : [
-                    ...eff.activeTargets.map(t => `<span class="px-2 py-0.5 rounded-md border ${markClass(t.mark)} bg-[var(--card)] text-xs font-bold">${esc(t.name)} (${esc(t.mark.slice(0, 2))})</span>`),
-                    ...eff.expiredTargets.map(t => `<span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] line-through">${esc(t.name)} (eingesetzt)</span>`)
+                    ...eff.activeTargets.map(t => `<span class="px-1.5 py-0.5 rounded border ${markClass(t.mark)} bg-[var(--card)] text-xs font-bold">${esc(t.short)} (${esc(t.mark.slice(0, 2))})</span>`),
+                    ...eff.expiredTargets.map(t => `<span class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] line-through">${esc(t.short)}</span>`)
                   ].join("");
 
               return `
-                <div class="kt-eff-card ${trig.cssClass} ${eff.expired ? "kt-eff-expired" : ""} rounded-xl border p-3 space-y-1.5 text-xs">
+                <div class="kt-eff-card ${trig.cssClass} ${eff.expired ? "kt-eff-expired" : ""} rounded-xl border px-3 py-2 space-y-1.5 text-xs">
                   <div class="flex flex-wrap items-center justify-between gap-1.5">
-                    <span class="kt-eff-tag px-2 py-0.5 rounded-md border text-xs font-extrabold tracking-wide uppercase">
-                      ${trig.icon} ${esc(trig.label)}
+                    <span class="kt-eff-tag px-1.5 py-0.5 rounded border text-xs font-extrabold uppercase">
+                      ${esc(trig.short)}
                     </span>
                     <div class="flex flex-wrap items-center gap-1">
                       ${eff.condition ? `<span class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--warning)]">${esc(eff.condition)}</span>` : ""}
-                      <span class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]">${esc(eff.sourceName)}</span>
+                      <span class="text-xs text-[var(--muted-foreground)]">${esc(eff.sourceName)}</span>
                     </div>
                   </div>
-                  <div class="text-sm font-extrabold text-[var(--foreground)]">
-                    ${eff.expired ? `<span class="line-through">${esc(eff.headline)}</span> <span class="text-xs font-semibold text-[var(--muted-foreground)]">(alle betroffenen bereits eingesetzt)</span>` : esc(eff.headline)}
+                  <div class="text-xs sm:text-sm font-extrabold text-[var(--foreground)] ${eff.expired ? "line-through" : ""}">
+                    ${esc(eff.headline)}
                   </div>
-                  <p class="text-xs text-[var(--foreground)] opacity-90 leading-snug">${esc(eff.detail)}</p>
-                  <div class="flex flex-wrap items-center gap-1 pt-1">
-                    <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">Betrifft:</span>
-                    ${targetChips}
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1">${targetChips}</div>
+                    <details class="kt-fold" ${openAttr}>
+                      <summary class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold"><span class="kt-chev">▸</span> Regel</summary>
+                      <p class="mt-1 text-xs text-[var(--foreground)] opacity-90 leading-snug">${esc(eff.detail)}</p>
+                    </details>
                   </div>
                 </div>
               `;
@@ -2774,46 +2792,38 @@
       const fx = getActiveEffectsForSlot(slot, wpKey);
       if (fx.stepCEffects.length === 0 && fx.traitEffects.length === 0) return "";
       const hasStepC = fx.activeStepCCount > 0;
+      const openAttr = !state.compactMode ? "open" : "";
+      const traitPreview = fx.traitEffects.map(e => `${(EFFECT_TRIGGERS[e.trigger] || EFFECT_TRIGGERS.passive).icon} ${e.headline}`).join(" • ");
 
       return `
-        <div class="kt-op-effects-box ${hasStepC ? "" : "kt-op-effects-passive-only"} rounded-xl p-2.5 space-y-2 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <span class="font-extrabold uppercase tracking-wide ${hasStepC ? "text-[var(--primary)]" : "text-[var(--muted-foreground)]"}">
-              ⚡ Wirkende Effekte (${esc(OP_TYPES[slot.type].short)})
-            </span>
-            ${hasStepC ? `
+        <div class="kt-op-effects-box ${hasStepC ? "" : "kt-op-effects-passive-only"} rounded-xl px-2.5 py-2 space-y-1.5 text-xs">
+          ${hasStepC || fx.stepCEffects.length > 0 ? `
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="font-extrabold uppercase tracking-wide text-[var(--primary)]">⚡ Schritt-C-Effekte</span>
               <span class="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-extrabold mono-num">
-                ${fx.activeStepCCount} aus Schritt C aktiv!
+                ${fx.activeStepCCount} aktiv
               </span>
-            ` : `
-              <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] text-xs font-semibold">
-                Feste Trigger
-              </span>
-            `}
-          </div>
-
-          ${fx.stepCEffects.length > 0 ? `
-            <div class="space-y-1.5">
+            </div>
+            <div class="space-y-1">
               ${fx.stepCEffects.map(eff => {
                 const trig = EFFECT_TRIGGERS[eff.trigger] || EFFECT_TRIGGERS.passive;
                 return `
-                  <div class="kt-eff-card ${trig.cssClass} ${eff.expired ? "kt-eff-expired" : ""} rounded-lg border px-2.5 py-2 space-y-1">
+                  <div class="kt-eff-card ${trig.cssClass} ${eff.expired ? "kt-eff-expired" : ""} rounded-lg border px-2 py-1.5 space-y-0.5">
                     <div class="flex flex-wrap items-center justify-between gap-1">
-                      <span class="kt-eff-tag px-1.5 py-0.5 rounded border text-xs font-extrabold">
-                        ${esc(trig.short)}
-                      </span>
-                      <div class="flex flex-wrap items-center gap-1">
-                        ${eff.condition ? `<span class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--warning)]">${esc(eff.condition)}</span>` : ""}
-                        ${eff.badge ? `<span class="px-1.5 py-0.5 rounded border ${markClass(eff.badge)} bg-[var(--card)] text-xs font-bold">${esc(eff.badge)}</span>` : ""}
+                      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <span class="kt-eff-tag px-1.5 py-0.5 rounded border text-xs font-extrabold shrink-0">${esc(trig.short)}</span>
+                        <span class="font-extrabold text-[var(--foreground)] ${eff.expired ? "line-through" : ""}">${esc(eff.headline)}</span>
                       </div>
+                      ${eff.condition ? `<span class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-semibold text-[var(--warning)] shrink-0">${esc(eff.condition)}</span>` : ""}
                     </div>
-                    <div class="font-extrabold text-[var(--foreground)] ${eff.expired ? "line-through" : ""}">
-                      ${esc(eff.headline)}
-                    </div>
-                    <div class="text-xs text-[var(--foreground)] opacity-90 leading-snug">
-                      ${eff.expired ? `<strong>${esc(eff.expiredNote)}:</strong> ` : ""}${esc(eff.detail)}
-                    </div>
-                    <div class="text-xs text-[var(--muted-foreground)]">Quelle: ${esc(eff.sourceName)}</div>
+                    <details class="kt-fold" ${openAttr}>
+                      <summary class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                        <span class="kt-chev">▸</span> ${eff.expired ? esc(eff.expiredNote) : esc(eff.sourceName)}
+                      </summary>
+                      <div class="mt-1 text-xs text-[var(--foreground)] opacity-90 leading-snug">
+                        ${eff.expired ? `<strong>${esc(eff.expiredNote)}:</strong> ` : ""}${esc(eff.detail)}
+                      </div>
+                    </details>
                   </div>
                 `;
               }).join("")}
@@ -2821,23 +2831,26 @@
           ` : ""}
 
           ${fx.traitEffects.length > 0 ? `
-            <div class="${fx.stepCEffects.length > 0 ? "pt-1.5 border-t border-[var(--border)]" : ""} space-y-1">
-              ${fx.stepCEffects.length > 0 ? `<div class="text-xs font-bold text-[var(--muted-foreground)]">Feste Mal- &amp; Kämpfer-Trigger:</div>` : ""}
-              ${fx.traitEffects.map(eff => {
-                const trig = EFFECT_TRIGGERS[eff.trigger] || EFFECT_TRIGGERS.passive;
-                return `
-                  <div class="flex items-start gap-2 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">
-                    <span class="shrink-0 font-bold text-[var(--foreground)]">${trig.icon}</span>
-                    <div class="min-w-0">
-                      <div class="font-bold text-[var(--foreground)]">
-                        ${esc(eff.headline)}${eff.condition ? ` <span class="text-[var(--warning)] font-semibold">(${esc(eff.condition)})</span>` : ""}
+            <details class="kt-fold ${fx.stepCEffects.length > 0 ? "pt-1 border-t border-[var(--border)]" : ""}" ${openAttr}>
+              <summary class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                <span class="truncate"><span class="kt-chev">▸</span> <strong class="text-[var(--foreground)]">Feste Trigger:</strong> ${esc(traitPreview)}</span>
+                <span class="shrink-0 font-mono text-xs">(${fx.traitEffects.length})</span>
+              </summary>
+              <div class="mt-1.5 space-y-1">
+                ${fx.traitEffects.map(eff => {
+                  const trig = EFFECT_TRIGGERS[eff.trigger] || EFFECT_TRIGGERS.passive;
+                  return `
+                    <div class="flex items-start gap-1.5 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">
+                      <span class="shrink-0 font-bold text-[var(--foreground)]">${trig.icon}</span>
+                      <div class="min-w-0">
+                        <div class="font-bold text-[var(--foreground)]">${esc(eff.headline)}${eff.condition ? ` <span class="text-[var(--warning)]">(${esc(eff.condition)})</span>` : ""}</div>
+                        <div class="text-[var(--muted-foreground)] leading-snug">${esc(eff.detail)}</div>
                       </div>
-                      <div class="text-[var(--muted-foreground)] leading-snug">${esc(eff.detail)}</div>
                     </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
+                  `;
+                }).join("")}
+              </div>
+            </details>
           ` : ""}
         </div>
       `;
@@ -3981,43 +3994,39 @@
             </div>
 
             <!-- Title & Lead -->
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               <div class="text-xs font-bold uppercase tracking-[0.22em] text-[var(--primary)]">
-                Chaos Space Marines • Taktik-Kommando
+                Kill Team • Chaos Space Marines
               </div>
               <h1 class="kt-title-grad text-3xl sm:text-5xl font-black tracking-tight">
                 LEGIONEN
               </h1>
-              <p class="text-sm sm:text-base font-semibold text-[var(--foreground)]">
+              <p class="text-sm text-[var(--muted-foreground)] font-medium">
                 Taktischer Tisch-Ablaufplan &amp; Gefechts-Assistent
-              </p>
-              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-xl mx-auto leading-relaxed">
-                Konfiguriere zuerst Spielfeld, Gegner, Missionspaket und dein Team — danach führt dich der Ablaufplaner fehlerfrei durch Aufstellung, Wendepunkte 1–4 und die 21-SP-Gesamtauswertung.
               </p>
             </div>
 
             <!-- Resume Active Match Card (only shown when progress exists) -->
             ${hasProgress ? `
-              <div class="text-left p-4 rounded-2xl border border-[var(--success)] bg-[var(--content)] space-y-3 max-w-xl mx-auto">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
+              <div class="text-left p-3.5 rounded-2xl border border-[var(--success)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-3 max-w-xl mx-auto">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2 py-0.5 rounded-full text-xs font-bold border border-[var(--success)] text-[var(--success)]">Aktive Partie</span>
-                    <span class="text-xs font-bold text-[var(--foreground)]">${opp ? esc(opp.nameDe) : "Gegner offen"}</span>
+                    <span class="text-xs font-bold text-[var(--foreground)] truncate">${opp ? esc(opp.nameDe) : "Gegner offen"}</span>
                   </div>
-                  <span class="text-xs font-bold mono-num text-[var(--primary)]">${sb.totalSp} / 21 SP • ${state.bp} BP</span>
+                  <div class="text-xs text-[var(--muted-foreground)] mono-num">
+                    ${esc(mapObj.short)} • ${esc(pk.short)} • ${sb.totalSp}/21 SP • ${state.bp} BP • ${esc(tabLabels[resumeTab] || "Aufstellung")}
+                  </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-                  <span>${esc(mapObj.short)} • ${esc(pk.short)} • Feinde ausgeschaltet: ${ko.kills}/${ko.enemyStart} • Stand: ${esc(tabLabels[resumeTab] || "Aufstellung")}</span>
-                  <button id="btn-start-resume" type="button"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-[var(--success)] text-[var(--success)] bg-[var(--card)] hover:opacity-90 cursor-pointer shrink-0">
-                    ▶ Partie fortsetzen
-                  </button>
-                </div>
+                <button id="btn-start-resume" type="button"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-[var(--success)] text-[var(--success)] bg-[var(--card)] hover:opacity-90 cursor-pointer shrink-0">
+                  ▶ Fortsetzen
+                </button>
               </div>
             ` : ""}
 
             <!-- Primary Start / Exit Buttons -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2 max-w-md mx-auto">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1 max-w-md mx-auto">
               <button id="btn-start-app" type="button"
                 class="kt-btn-primary flex-1 px-6 py-3.5 rounded-xl text-sm sm:text-base font-extrabold tracking-wide cursor-pointer">
                 ▶ Programm starten
@@ -4028,32 +4037,25 @@
               </button>
             </div>
 
-            <!-- Workflow Preview Strip -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-[var(--border)] text-left text-xs">
-              <div class="kt-tile p-3 rounded-xl space-y-1">
-                <div class="font-bold text-[var(--primary)]">01 • Voreinstellungen</div>
-                <p class="text-[var(--muted-foreground)]">Map, Gegner (${OPPONENTS.length} Teams), Missionspaket &amp; eigenes Team inkl. ★-Optimum festlegen.</p>
-              </div>
-              <div class="kt-tile p-3 rounded-xl space-y-1">
-                <div class="font-bold text-[var(--accent)]">02 • Ablaufplaner WP 1–4</div>
-                <p class="text-[var(--muted-foreground)]">A→B→C→D Gating, strenge 0-BP-Sperren, Gegenmaßnahmen &amp; dynamische RW-2+-Engine.</p>
-              </div>
-              <div class="kt-tile p-3 rounded-xl space-y-1">
-                <div class="font-bold text-[var(--success)]">03 • 21-SP Auswertung</div>
-                <p class="text-[var(--muted-foreground)]">Crit, Kill, Tac &amp; Primäreinsatz live verfolgen — inklusive Tabling &amp; JSON-Backup.</p>
-              </div>
+            <!-- Compact 3-Stage Pill Strip -->
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-4 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+              <span class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)]"><strong class="text-[var(--primary)]">01</strong> Voreinstellungen</span>
+              <span>→</span>
+              <span class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)]"><strong class="text-[var(--accent)]">02</strong> Ablaufplaner WP 1–4</span>
+              <span>→</span>
+              <span class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)]"><strong class="text-[var(--success)]">03</strong> 21-SP Auswertung</span>
             </div>
 
             <!-- Subtle Bottom Utilities -->
-            <div class="flex flex-wrap items-center justify-center gap-4 pt-1 text-xs text-[var(--muted-foreground)]">
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-[var(--muted-foreground)]">
               <button id="btn-start-backup" type="button"
                 class="hover:text-[var(--primary)] underline underline-offset-4 cursor-pointer bg-transparent border-0 p-0 text-xs text-[var(--muted-foreground)]">
-                💾 Vorlagen &amp; Backup öffnen
+                💾 Vorlagen &amp; Backup
               </button>
               ${hasProgress ? `
                 <button id="btn-start-fresh" type="button"
                   class="hover:text-[var(--error)] underline underline-offset-4 cursor-pointer bg-transparent border-0 p-0 text-xs text-[var(--muted-foreground)]">
-                  ↺ Spielstand komplett zurücksetzen
+                  ↺ Spielstand zurücksetzen
                 </button>
               ` : ""}
             </div>
@@ -4129,30 +4131,24 @@
           <!-- Row 1: Map & Own Team -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <!-- A) Map / Killzone -->
-            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">1. Spielfeld / Killzone</div>
-                  <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)] mt-0.5">Gelände &amp; Kartentyp festlegen</h2>
-                </div>
+                <h2 class="text-sm font-extrabold text-[var(--foreground)]"><span class="text-[var(--primary)]">1.</span> Spielfeld / Killzone</h2>
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--content)]">
                   ${esc(mapObj.short)}
                 </span>
               </div>
-              <p class="text-xs text-[var(--muted-foreground)]">
-                Steuert automatisch ★-Empfehlungen für Leitern, Barrikaden, Rauchgranaten, Durchbruch-Ladung &amp; Indoor-Taktiken.
-              </p>
-              <div class="space-y-2">
+              <div class="space-y-1.5">
                 ${MAPS.map(m => {
                   const on = state.mapType === m.id;
                   return `
-                    <button type="button" data-map="${m.id}"
-                      class="w-full p-3 rounded-xl border text-left cursor-pointer transition ${on ? "border-2 border-[var(--primary)] bg-[var(--content)] shadow-md" : "border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]"}">
+                    <button type="button" data-map="${m.id}" title="${esc(m.desc)}"
+                      class="w-full px-3 py-2.5 rounded-xl border text-left cursor-pointer transition ${on ? "border-2 border-[var(--primary)] bg-[var(--content)]" : "border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]"}">
                       <div class="flex items-center justify-between gap-2">
                         <span class="text-xs sm:text-sm font-bold ${on ? "text-[var(--primary)]" : "text-[var(--foreground)]"}">${on ? "✓ " : ""}${esc(m.label)}</span>
                         ${on ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Aktiv</span>` : ""}
                       </div>
-                      <div class="text-xs text-[var(--muted-foreground)] mt-1">${esc(m.desc)}</div>
+                      ${on ? `<div class="text-xs text-[var(--muted-foreground)] mt-1">${esc(m.desc)}</div>` : ""}
                     </button>
                   `;
                 }).join("")}
@@ -4160,15 +4156,12 @@
             </section>
 
             <!-- B) Own Team & Roster Summary -->
-            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between gap-3">
-              <div class="space-y-3">
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">2. Eigenes Kill Team</div>
-                    <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)] mt-0.5">${esc(teamRule.name)} (6 Kämpfer)</h2>
-                  </div>
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between gap-2.5">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="text-sm font-extrabold text-[var(--foreground)]"><span class="text-[var(--error)]">2.</span> Eigenes Team: ${esc(teamRule.name)}</h2>
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${state.rosterCustomized ? "border-[var(--warning)] text-[var(--warning)]" : "border-[var(--success)] text-[var(--success)]"} bg-[var(--content)]">
-                    ${state.rosterCustomized ? "Individuell angepasst" : "★ Gegner-Optimum aktiv"}
+                    ${state.rosterCustomized ? "Individuell" : "★ Optimum"}
                   </span>
                 </div>
 
@@ -4186,19 +4179,16 @@
                 </div>
 
                 <!-- Active 4 Equipments -->
-                <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="font-bold text-[var(--muted-foreground)]">Gewählte Ausrüstung (${state.equip.length}/4):</span>
-                    ${state.equip.length < 4 ? `<span class="font-bold text-[var(--warning)]">⚠ Noch ${4 - state.equip.length} wählen</span>` : `<span class="font-semibold text-[var(--success)]">✓ Vollständig</span>`}
-                  </div>
-                  <div class="text-[var(--foreground)]">${equipNames.length ? esc(equipNames.join(" • ")) : "Keine Ausrüstung gewählt"}</div>
+                <div class="px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="text-[var(--foreground)] truncate"><strong class="text-[var(--muted-foreground)]">Ausrüstung (${state.equip.length}/4):</strong> ${equipNames.length ? esc(equipNames.join(" • ")) : "Keine"}</span>
+                  ${state.equip.length < 4 ? `<span class="font-bold text-[var(--warning)] shrink-0">⚠ ${4 - state.equip.length} offen</span>` : ""}
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
                 <button type="button" data-setup-sec="roster"
                   class="kt-btn-ghost px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-                  ⚔ Kämpfer, Male &amp; Ausrüstung bearbeiten →
+                  ⚔ Team &amp; Ausrüstung anpassen →
                 </button>
                 <button type="button" data-setup-sec="presets"
                   class="kt-btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
@@ -4215,49 +4205,49 @@
           </div>
 
           <!-- Row 2: Mission Pack & Core Missions -->
-          <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3.5">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">3. Missionspaket &amp; Wertungssystem</div>
-                <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)] mt-0.5">Jahrgang (Approved Ops), Crit Op, Tac Op &amp; Primäreinsatz</h2>
-              </div>
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold text-[var(--foreground)]"><span class="text-[var(--accent)]">3.</span> Missionspaket &amp; Missionen</h2>
               <button type="button" data-setup-sec="mission"
-                class="kt-btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0">
-                🎯 Alle 9 Crit Ops &amp; Kill-Op-Tabelle öffnen →
+                class="kt-btn-ghost px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer shrink-0">
+                🎯 Alle Karten &amp; Kill-Op-Tabelle →
               </button>
             </div>
 
             <!-- 3 Mission Pack Editions -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
               ${["ao2026", "ao2025", "ao2024"].map(pid => {
                 const p = MISSION_PACKS[pid];
                 const on = state.missionPack === pid;
                 return `
-                  <button type="button" data-pack="${pid}"
-                    class="p-3 rounded-xl border text-left cursor-pointer transition space-y-1 ${on ? "border-2 border-[var(--primary)] bg-[var(--content)]" : "border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]"}">
+                  <button type="button" data-pack="${pid}" title="${esc(p.desc)}"
+                    class="px-3 py-2.5 rounded-xl border text-left cursor-pointer transition space-y-1 ${on ? "border-2 border-[var(--primary)] bg-[var(--content)]" : "border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]"}">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs sm:text-sm font-bold ${on ? "text-[var(--primary)]" : "text-[var(--foreground)]"}">${on ? "✓ " : ""}${esc(p.name)}</span>
                       <span class="px-2 py-0.5 rounded-full text-xs font-semibold border ${on ? "border-[var(--primary)] text-[var(--primary)]" : "border-[var(--border)] text-[var(--muted-foreground)]"}">${esc(p.badge)}</span>
                     </div>
-                    <p class="text-xs text-[var(--muted-foreground)]">${esc(p.desc)}</p>
+                    ${on ? `<p class="text-xs text-[var(--muted-foreground)]">${esc(p.desc)}</p>` : ""}
                   </button>
                 `;
               }).join("")}
             </div>
 
             <!-- Quick Selectors for Crit Op, Tac Op, Primary Op -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
-              <div class="kt-tile p-3 rounded-xl space-y-1.5">
-                <label for="setup-critop-select" class="block text-xs font-bold text-[var(--muted-foreground)]">Crit Op (${esc(pk.short)} • 0–6 SP)</label>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              <div class="kt-tile p-2.5 rounded-xl space-y-1.5">
+                <label for="setup-critop-select" class="block text-xs font-bold text-[var(--muted-foreground)]">Crit Op (${esc(pk.short)})</label>
                 <select id="setup-critop-select"
                   class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--foreground)]">
                   ${packCrits.map(c => `<option value="${c.id}" ${c.id === activeCrit.id ? "selected" : ""}>${c.num}. ${esc(c.name)} (${c.actionAp > 0 ? c.actionAp + " AP" : "Passiv"})</option>`).join("")}
                 </select>
-                <div class="text-xs text-[var(--muted-foreground)]">${esc(activeCrit.rule)}</div>
+                <details class="kt-fold text-xs" ${!state.compactMode ? "open" : ""}>
+                  <summary class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"><span class="kt-chev">▸</span> Regel anzeigen</summary>
+                  <div class="text-[var(--muted-foreground)] mt-1 leading-snug">${esc(activeCrit.rule)}</div>
+                </details>
               </div>
 
-              <div class="kt-tile p-3 rounded-xl space-y-1.5">
-                <label for="setup-tacop-select" class="block text-xs font-bold text-[var(--muted-foreground)]">Tac Op (LEGIONEN • 0–6 SP)</label>
+              <div class="kt-tile p-2.5 rounded-xl space-y-1.5">
+                <label for="setup-tacop-select" class="block text-xs font-bold text-[var(--muted-foreground)]">Tac Op (LEGIONEN)</label>
                 <select id="setup-tacop-select"
                   class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--foreground)]">
                   ${packTacs.map(to => {
@@ -4265,11 +4255,14 @@
                     return `<option value="${to.id}" ${to.id === activeTac.id ? "selected" : ""}>${esc(star + to.label)}</option>`;
                   }).join("")}
                 </select>
-                <div class="text-xs text-[var(--muted-foreground)]">${esc(activeTac.tip)}</div>
+                <details class="kt-fold text-xs" ${!state.compactMode ? "open" : ""}>
+                  <summary class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"><span class="kt-chev">▸</span> Tipp anzeigen</summary>
+                  <div class="text-[var(--muted-foreground)] mt-1 leading-snug">${esc(activeTac.tip)}</div>
+                </details>
               </div>
 
-              <div class="kt-tile p-3 rounded-xl space-y-1.5">
-                <label for="setup-primaryop-select" class="block text-xs font-bold text-[var(--muted-foreground)]">Primäreinsatz (+0 bis +3 Bonus-SP)</label>
+              <div class="kt-tile p-2.5 rounded-xl space-y-1.5">
+                <label for="setup-primaryop-select" class="block text-xs font-bold text-[var(--muted-foreground)]">Primäreinsatz (+0–3 SP)</label>
                 <select id="setup-primaryop-select"
                   class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--foreground)]">
                   ${PRIMARY_OPS.map(po => {
@@ -4277,37 +4270,42 @@
                     return `<option value="${po.id}" ${po.id === state.primaryOp ? "selected" : ""}>${esc(star + po.name)}</option>`;
                   }).join("")}
                 </select>
-                <div class="text-xs text-[var(--muted-foreground)]">Geheim in WP 1 gewählt — gibt +50 % (aufgerundet) Bonus-SP auf diese Säule.</div>
+                <div class="text-xs text-[var(--muted-foreground)]">+50 % Bonus-SP (aufgerundet, geheim WP 1)</div>
               </div>
             </div>
           </section>
 
           <!-- Row 3: Opponent Selector -->
-          <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3.5">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-[var(--success)]">4. Gegner auswählen</div>
-                <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)] mt-0.5">Archetyp oder genaues Kill Team (${OPPONENTS.length} Teams)</h2>
-              </div>
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold text-[var(--foreground)]"><span class="text-[var(--success)]">4.</span> Gegner auswählen <span class="text-xs font-normal text-[var(--muted-foreground)]">(${OPPONENTS.length} Teams)</span></h2>
               ${opp ? `
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold border border-[var(--success)] text-[var(--success)] bg-[var(--content)]">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-[var(--success)] text-[var(--success)] bg-[var(--content)]">
                   ✓ ${esc(opp.nameDe)} (${esc(opp.models)} Mod.)
                 </span>
               ` : `
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold border border-[var(--warning)] text-[var(--warning)] bg-[var(--content)]">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-[var(--warning)] text-[var(--warning)] bg-[var(--content)]">
                   Bitte Gegner wählen
                 </span>
               `}
             </div>
 
             ${opp && rec ? `
-              <div class="p-3.5 rounded-xl border border-[var(--success)] bg-[var(--content)] space-y-1.5 text-xs">
+              <div class="p-3 rounded-xl border border-[var(--success)] bg-[var(--content)] space-y-1.5 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="font-bold text-sm text-[var(--success)]">Matchup geladen: ${esc(opp.nameDe)} (${esc(opp.models)} Mod. • ${esc(opp.woundsLabel)})</div>
-                  <span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold">Ziel #1: ${esc(opp.priorityTarget)}</span>
+                  <div class="font-bold text-[var(--success)]">${esc(opp.nameDe)} <span class="text-[var(--muted-foreground)] font-normal">(${esc(opp.models)} Mod. • ${esc(opp.woundsLabel)})</span></div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold">Ziel #1: ${esc(opp.priorityTarget)}</span>
+                    <span class="px-2 py-0.5 rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-bold">★ ${esc(TACOPS[rec.tacOp].name)}</span>
+                  </div>
                 </div>
-                <div class="text-[var(--foreground)]">★ Empfohlene Tac Op (${esc(pk.short)}): <strong>${esc(TACOPS[rec.tacOp].name)}</strong> (Alt.: ${esc(TACOPS[rec.tacOpAlt].name)}) • ${esc(opp.counterTip)}</div>
-                <div class="text-[var(--muted-foreground)]">${esc(rec.reason)}</div>
+                <details class="kt-fold" ${!state.compactMode ? "open" : ""}>
+                  <summary class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold"><span class="kt-chev">▸</span> Matchup-Tipp &amp; Roster-Begründung</summary>
+                  <div class="mt-1.5 space-y-1 text-[var(--foreground)] leading-snug">
+                    <div>${esc(opp.counterTip)} <span class="text-[var(--muted-foreground)]">(Alt. Tac Op: ${esc(TACOPS[rec.tacOpAlt].name)})</span></div>
+                    <div class="text-[var(--muted-foreground)]">${esc(rec.reason)}</div>
+                  </div>
+                </details>
               </div>
             ` : ""}
 
@@ -5858,15 +5856,21 @@
             ` : ""}
           </div>
 
-          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--content)]">
-            <button type="button" data-mode="normal"
-              class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${!isTurtle ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
-              Gegner kommt vor
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-toggle-compact="1"
+              class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition ${state.compactMode ? "border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" : "border-[var(--primary)] bg-[var(--content)] text-[var(--primary)] font-bold"}">
+              ${state.compactMode ? "⊞ Alle Details öffnen" : "⊟ Kompakt-Ansicht"}
             </button>
-            <button type="button" data-mode="turtle"
-              class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${isTurtle ? "border border-[var(--warning)] text-[var(--warning)] bg-[var(--card)] font-bold" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
-              Gegner mauert defensiv!
-            </button>
+            <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--content)]">
+              <button type="button" data-mode="normal"
+                class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${!isTurtle ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+                Gegner kommt vor
+              </button>
+              <button type="button" data-mode="turtle"
+                class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${isTurtle ? "border border-[var(--warning)] text-[var(--warning)] bg-[var(--card)] font-bold" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+                Gegner mauert!
+              </button>
+            </div>
           </div>
         </div>
 
@@ -5883,7 +5887,7 @@
 
           const bannerHtml = allFriendlyExpended ? `
             <div class="px-3 py-2 rounded-lg border-2 border-[var(--accent)] bg-[var(--content)] text-xs font-bold text-[var(--accent)]">
-              ★ Alle eigenen Kämpfer sind eingesetzt — Gegenmaßnahmen aktiv (${openCounterCount} offen • 1 AP gratis • max. ${activeTeamRules.maxMoveInches}"${activeTeamRules.allowInConceal ? ` • ${esc(activeTeamRules.badge)}: auch in Defensiv!` : ""})
+              ★ Alle Kämpfer eingesetzt — Gegenmaßnahmen aktiv (${openCounterCount} offen • 1 AP • max. ${activeTeamRules.maxMoveInches}"${activeTeamRules.allowInConceal ? ` • ${esc(activeTeamRules.badge)}: auch Defensiv!` : ""})
             </div>
           ` : "";
 
@@ -5906,19 +5910,21 @@
             const ffLocked = !ffOn && !bpAfford1;
             const ffStar = ffPloy && !lv.dead && !ffLocked && ((ffPloy.id === "degoutant" && wpNum >= 2) || (ffPloy.id === "mutabilitaet" && isTurtle && slot.type === "schuetze") || (ffPloy.id === "endlos" && inj));
             const isDaemonWarn = slot.type === "gesalbter" && lv.daemonActive;
+            const recipeOpen = !state.compactMode ? "open" : "";
+            const counterOpen = (!state.compactMode || cInfo.canCounteractNow) ? "open" : "";
 
             const cBadge = countered
               ? { cls: "border-[var(--success)] text-[var(--success)]", text: "✓ Erledigt" }
               : cInfo.canCounteractNow
               ? { cls: "border-[var(--accent)] text-[var(--accent)]", text: "★ JETZT BEREIT" }
               : cInfo.order === "defensiv" && cInfo.teamRules.allowInConceal && cInfo.actions.length > 0
-              ? { cls: "border-[var(--primary)] text-[var(--primary)]", text: `${cInfo.teamRules.badge} • Defensiv` }
+              ? { cls: "border-[var(--primary)] text-[var(--primary)]", text: `${cInfo.teamRules.badge} • Def.` }
               : cInfo.order === "offensiv" && cInfo.actions.length > 0
               ? { cls: "border-[var(--error)] text-[var(--error)]", text: "Offensiv" }
               : { cls: "border-[var(--warning)] text-[var(--warning)]", text: "Gesperrt" };
 
             return `
-              <article class="p-3 rounded-lg border ${lv.dead ? "border-[var(--border)] opacity-55" : hasRw2 ? "border-2 border-[var(--success)]" : recipe.isStar ? "border-[var(--warning)]" : "border-[var(--border)]"} bg-[var(--content)] flex flex-col justify-between gap-2.5">
+              <article class="p-3 rounded-xl border ${lv.dead ? "border-[var(--border)] opacity-55" : hasRw2 ? "border-2 border-[var(--success)]" : recipe.isStar ? "border-[var(--warning)]" : "border-[var(--border)]"} bg-[var(--content)] flex flex-col justify-between gap-2">
                 <div class="space-y-2">
                   <!-- Header -->
                   <div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -5944,7 +5950,7 @@
                   </div>
 
                   <!-- Live LP & Status Row -->
-                  <div class="flex flex-wrap items-center justify-between gap-2 py-1.5 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2 py-1.5 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs">
                     <div class="flex items-center gap-1.5">
                       <span class="font-bold mono-num">LP: ${lv.lp}/${def.wounds}</span>
                       <button type="button" data-lp-dec="${slot.slotId}" class="w-6 h-6 rounded border border-[var(--border)] font-bold cursor-pointer">−</button>
@@ -5963,7 +5969,6 @@
                     </div>
                   </div>
 
-                  <!-- Live Recalculated Weapons -->
                   ${!lv.dead ? `
                     <!-- Live Recalculated Weapons -->
                     <div class="space-y-0.5 text-xs">
@@ -5978,11 +5983,16 @@
                     <!-- Active Strategy, Gambit, Mark & Datasheet Effects for this Operative -->
                     ${renderOperativeEffectsBoxHtml(slot, wpKey)}
 
-                    <!-- Tactical Action Recipe -->
-                    <p class="text-xs leading-relaxed text-[var(--foreground)] pt-1 border-t border-[var(--border)]">${esc(recipe.text)}</p>
+                    <!-- Collapsible Tactical Action Recipe (1-click full detail, clean 1-line preview) -->
+                    <details class="kt-fold rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs" ${recipeOpen}>
+                      <summary class="flex items-center justify-between gap-2 font-semibold text-[var(--foreground)]">
+                        <span class="truncate"><span class="kt-chev">▸</span> <span class="text-[var(--primary)]">Zug-Plan:</span> ${esc(recipe.text)}</span>
+                      </summary>
+                      <p class="mt-1.5 pt-1.5 border-t border-[var(--border)] text-xs leading-relaxed text-[var(--foreground)]">${esc(recipe.text)}</p>
+                    </details>
 
                     <!-- Special Ability / Firefight Ploy (STRICT BP lock!) / Dominate Controls -->
-                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
                       ${ffPloy ? `
                         <button type="button" data-ff-ploy="${slot.slotId}" ${ffLocked ? "disabled" : ""} title="${esc(ffPloy.desc)}"
                           class="px-2 py-1 rounded border text-xs font-semibold transition ${ffLocked ? "opacity-45 cursor-not-allowed border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--card)]" : ffOn ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer" : ffStar ? "border-[var(--warning)] text-[var(--warning)] bg-[var(--card)] cursor-pointer" : "border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--card)] cursor-pointer"}">
@@ -5993,7 +6003,7 @@
                       ${slot.type === "gesalbter" ? `
                         <button type="button" data-daemon="${slot.slotId}"
                           class="px-2 py-1 rounded border text-xs font-semibold cursor-pointer ${lv.daemonActive ? "border-[var(--error)] text-[var(--error)] bg-[var(--card)]" : "border-[var(--border)] text-[var(--foreground)] bg-[var(--card)]"}">
-                          ${lv.daemonActive ? "✓ Dämon aktiv (keine Missionsakt.!)" : `${wpNum === 2 && !isTurtle ? "★ " : ""}Dämon entfesseln`}
+                          ${lv.daemonActive ? "✓ Dämon aktiv (keine Miss.-Akt.!)" : `${wpNum === 2 && !isTurtle ? "★ " : ""}Dämon entfesseln`}
                         </button>
                       ` : ""}
 
@@ -6021,14 +6031,14 @@
                       ${slot.type === "ikonentraeger" && wpNum >= 2 && !rs.iconChecked && !rs.iconBonus ? `
                         <button type="button" data-icon-choice="yes"
                           class="px-2 py-1 rounded border-2 border-[var(--warning)] text-[var(--warning)] bg-[var(--card)] text-xs font-bold cursor-pointer">
-                          ★ +1 BP aus Schritt B („Bereit“) jetzt nachtragen
+                          ★ +1 BP aus Schritt B nachtragen
                         </button>
                       ` : ""}
                     </div>
 
                     ${state.tacOp === "dominieren" ? `
-                      <div class="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                        <span class="font-semibold text-[var(--muted-foreground)]">Dominieren-Marken:</span>
+                      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span class="font-semibold text-[var(--muted-foreground)]">Dominieren:</span>
                         <span class="font-bold mono-num px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${lv.domTokens}</span>
                         <button type="button" data-dom-add="${slot.slotId}" data-dom-val="-1" class="px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">−</button>
                         <button type="button" data-dom-add="${slot.slotId}" data-dom-val="1" class="px-2 py-0.5 rounded border border-[var(--border)] font-semibold cursor-pointer">+1 Kill</button>
@@ -6036,60 +6046,69 @@
                       </div>
                     ` : ""}
 
-                    <!-- Live Counteractions Field -->
-                    <div class="p-2.5 rounded-lg bg-[var(--card)] space-y-2 border ${cInfo.canCounteractNow ? "border-2 border-[var(--accent)]" : countered ? "border-[var(--success)]" : "border-[var(--border)]"}">
-                      <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <!-- Collapsible Live Counteractions Field (auto-opens when Counteractions are active!) -->
+                    <details class="kt-fold rounded-lg bg-[var(--card)] border ${cInfo.canCounteractNow ? "border-2 border-[var(--accent)]" : countered ? "border-[var(--success)]" : "border-[var(--border)]"}" ${counterOpen}>
+                      <summary class="px-2.5 py-2 flex flex-wrap items-center justify-between gap-1.5 text-xs">
                         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                          <span class="text-xs font-bold text-[var(--foreground)]">Gegenmaßnahmen (1 AP • max. ${cInfo.teamRules.maxMoveInches}")</span>
+                          <span class="kt-chev">▸</span>
+                          <span class="font-bold text-[var(--foreground)]">Gegenmaßnahmen</span>
                           <span class="px-1.5 py-0.5 rounded border text-xs font-semibold ${cBadge.cls}">${esc(cBadge.text)}</span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-1 shrink-0">
-                          <div class="inline-flex rounded border border-[var(--border)] p-0.5 bg-[var(--content)]">
-                            <button type="button" data-op-engaged="${slot.slotId}" data-engaged-val="0"
-                              class="px-1.5 py-0.5 rounded text-xs font-semibold cursor-pointer ${!cInfo.engaged ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}">
-                              Frei
-                            </button>
-                            <button type="button" data-op-engaged="${slot.slotId}" data-engaged-val="1"
-                              class="px-1.5 py-0.5 rounded text-xs font-semibold cursor-pointer ${cInfo.engaged ? "border border-[var(--error)] text-[var(--error)] bg-[var(--card)] font-bold" : "text-[var(--muted-foreground)]"}">
-                              Gebunden ≤1"
-                            </button>
-                          </div>
-                          ${state.mapType === "indoor" ? `
-                            <button type="button" data-op-guard="${slot.slotId}"
-                              class="px-1.5 py-0.5 rounded border text-xs font-semibold cursor-pointer ${cInfo.guardTriggered ? "border-[var(--warning)] text-[var(--warning)] bg-[var(--content)]" : "border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--content)]"}">
-                              ${cInfo.guardTriggered ? "✓ Wachsam ausgel." : "Wachsam ausgel."}
-                            </button>
-                          ` : ""}
-                        </div>
-                      </div>
-
-                      ${countered ? `
-                        <div class="text-xs font-semibold text-[var(--success)]">✓ Gegenmaßnahme in ${wpKey.toUpperCase()} bereits genutzt (max. 1×/WP).</div>
-                      ` : cInfo.actions.length === 0 ? `
-                        <div class="text-xs font-semibold text-[var(--warning)]">${esc(cInfo.blockedReasons.join(" • "))}</div>
-                      ` : `
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                          ${cInfo.actions.map(a => `
-                            <div class="px-2 py-1 rounded border bg-[var(--content)] text-xs ${a.star ? "border-[var(--warning)]" : "border-[var(--border)]"}">
-                              <div class="font-bold text-[var(--foreground)]">${a.star ? "★ " : ""}${esc(a.label)}</div>
-                              ${a.detail ? `<div class="text-[var(--muted-foreground)] leading-snug">${esc(a.detail)}</div>` : ""}
+                        <span class="text-xs text-[var(--muted-foreground)] mono-num shrink-0">
+                          ${countered ? "genutzt" : `${cInfo.actions.length} Akt. • max. ${cInfo.teamRules.maxMoveInches}"`}
+                        </span>
+                      </summary>
+                      <div class="px-2.5 pb-2.5 pt-1.5 border-t border-[var(--border)] space-y-2 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                          <span class="text-[var(--muted-foreground)]">Status:</span>
+                          <div class="flex flex-wrap items-center gap-1">
+                            <div class="inline-flex rounded border border-[var(--border)] p-0.5 bg-[var(--content)]">
+                              <button type="button" data-op-engaged="${slot.slotId}" data-engaged-val="0"
+                                class="px-1.5 py-0.5 rounded text-xs font-semibold cursor-pointer ${!cInfo.engaged ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}">
+                                Frei
+                              </button>
+                              <button type="button" data-op-engaged="${slot.slotId}" data-engaged-val="1"
+                                class="px-1.5 py-0.5 rounded text-xs font-semibold cursor-pointer ${cInfo.engaged ? "border border-[var(--error)] text-[var(--error)] bg-[var(--card)] font-bold" : "text-[var(--muted-foreground)]"}">
+                                Gebunden ≤1"
+                              </button>
                             </div>
-                          `).join("")}
+                            ${state.mapType === "indoor" ? `
+                              <button type="button" data-op-guard="${slot.slotId}"
+                                class="px-1.5 py-0.5 rounded border text-xs font-semibold cursor-pointer ${cInfo.guardTriggered ? "border-[var(--warning)] text-[var(--warning)] bg-[var(--content)]" : "border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--content)]"}">
+                                ${cInfo.guardTriggered ? "✓ Wachsam" : "Wachsam ausgel."}
+                              </button>
+                            ` : ""}
+                          </div>
                         </div>
-                      `}
 
-                      ${cInfo.passiveReactions.length > 0 ? `
-                        <div class="pt-1.5 border-t border-[var(--border)] space-y-0.5 text-xs text-[var(--accent)]">
-                          ${cInfo.passiveReactions.map(pr => `<div>• ${esc(pr)}</div>`).join("")}
-                        </div>
-                      ` : ""}
+                        ${countered ? `
+                          <div class="font-semibold text-[var(--success)]">✓ Gegenmaßnahme in ${wpKey.toUpperCase()} bereits genutzt (max. 1×/WP).</div>
+                        ` : cInfo.actions.length === 0 ? `
+                          <div class="font-semibold text-[var(--warning)]">${esc(cInfo.blockedReasons.join(" • "))}</div>
+                        ` : `
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                            ${cInfo.actions.map(a => `
+                              <div class="px-2 py-1 rounded border bg-[var(--content)] text-xs ${a.star ? "border-[var(--warning)]" : "border-[var(--border)]"}">
+                                <div class="font-bold text-[var(--foreground)]">${a.star ? "★ " : ""}${esc(a.label)}</div>
+                                ${a.detail ? `<div class="text-[var(--muted-foreground)] leading-snug">${esc(a.detail)}</div>` : ""}
+                              </div>
+                            `).join("")}
+                          </div>
+                        `}
 
-                      ${!countered && cInfo.actions.length > 0 && cInfo.blockedReasons.length > 0 ? `
-                        <div class="text-xs ${isDaemonWarn ? "text-[var(--warning)] font-semibold" : "text-[var(--muted-foreground)]"}">
-                          Gesperrt: ${esc(cInfo.blockedReasons.join(" • "))}
-                        </div>
-                      ` : ""}
-                    </div>
+                        ${cInfo.passiveReactions.length > 0 ? `
+                          <div class="pt-1 border-t border-[var(--border)] space-y-0.5 text-xs text-[var(--accent)]">
+                            ${cInfo.passiveReactions.map(pr => `<div>• ${esc(pr)}</div>`).join("")}
+                          </div>
+                        ` : ""}
+
+                        ${!countered && cInfo.actions.length > 0 && cInfo.blockedReasons.length > 0 ? `
+                          <div class="text-xs ${isDaemonWarn ? "text-[var(--warning)] font-semibold" : "text-[var(--muted-foreground)]"}">
+                            Gesperrt: ${esc(cInfo.blockedReasons.join(" • "))}
+                          </div>
+                        ` : ""}
+                      </div>
+                    </details>
                   ` : `
                     <div class="text-xs text-[var(--error)] font-semibold">Ausgeschaltet — keine RW 2+, kein Gesandter${state.tacOp === "dominieren" ? ", Dominieren-Marken verfallen!" : "."}</div>
                   `}
@@ -6278,90 +6297,82 @@
       return `
         ${renderEnemyBar()}
 
-        <!-- Round Title Bar + Visual Phase Flow Diagram + Mini-Mission-Briefing -->
-        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold">
-                ${wpNum === 1 ? "WP 1 — Aufmarsch, 0 Verluste &amp; Mittelfeld präparieren" :
-                  wpNum === 2 ? "WP 2 — Der Hammerschlag ODER Anti-Mauer-Weiche" :
-                  wpNum === 3 ? "WP 3 — Zermürbung, Heilung &amp; Missionsdruck" :
-                  "WP 4 — Endspiel, APG-Raub &amp; Finale"}
+        <!-- Compact Round Title Bar + Single-Row A→D Flow + Collapsible Mission Briefing -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-base font-extrabold text-[var(--foreground)]">
+                ${wpNum === 1 ? "WP 1 — Aufmarsch &amp; Setup" :
+                  wpNum === 2 ? "WP 2 — Hammerschlag / Anti-Mauer" :
+                  wpNum === 3 ? "WP 3 — Zermürbung &amp; Druck" :
+                  "WP 4 — Endspiel &amp; Finale"}
               </h2>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(pk.name)} • Crit: ${esc(crit.name)} • Tac: ${esc(TACOPS[state.tacOp].name)}</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold border border-[var(--border)] bg-[var(--content)] mono-num">
-              Live: ${sb.totalSp}/21 SP • ${state.bp} BP
-            </span>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold border ${tacticBorderCls} ${tacticTextCls} bg-[var(--content)]">
+                ★ ${esc(briefing.tacticBadge)}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-[var(--border)] bg-[var(--content)] mono-num">
+                ${sb.totalSp}/21 SP • ${state.bp} BP
+              </span>
+            </div>
           </div>
 
-          <!-- Mini-Mission-Briefing (4 Live Focus Cards so nothing is forgotten!) -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-[var(--border)] text-xs">
-            <div class="p-2.5 rounded-lg border ${tacticBorderCls} bg-[var(--content)] space-y-1">
-              <div class="font-bold ${tacticTextCls}">★ ${esc(briefing.tacticBadge)}</div>
-              <p class="text-[var(--foreground)] leading-snug">${esc(briefing.tacticText)}</p>
-            </div>
-            <div class="p-2.5 rounded-lg border ${briefing.critUrgent ? "border-[var(--warning)]" : "border-[var(--border)]"} bg-[var(--content)] space-y-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="font-bold ${briefing.critUrgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Crit Op (${sb.critSp}/6)</span>
-                ${sb.primaryPillar === "crit" ? `<span class="px-1.5 py-0.5 rounded border border-[var(--warning)] text-[var(--warning)] font-bold">★ PRIMÄR</span>` : ""}
-              </div>
-              <p class="text-[var(--foreground)] leading-snug">${esc(briefing.critText)}</p>
-            </div>
-            <div class="p-2.5 rounded-lg border ${briefing.killUrgent ? "border-[var(--warning)]" : sb.killOp.isTabled ? "border-[var(--success)]" : "border-[var(--border)]"} bg-[var(--content)] space-y-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="font-bold ${sb.killOp.isTabled ? "text-[var(--success)]" : briefing.killUrgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Kill Op (${sb.killSp}/6)</span>
-                ${sb.primaryPillar === "kill" ? `<span class="px-1.5 py-0.5 rounded border border-[var(--warning)] text-[var(--warning)] font-bold">★ PRIMÄR</span>` : ""}
-              </div>
-              <p class="text-[var(--foreground)] leading-snug">${esc(briefing.killText)}</p>
-            </div>
-            <div class="p-2.5 rounded-lg border ${briefing.tacProg.urgent ? "border-2 border-[var(--warning)]" : "border-[var(--border)]"} bg-[var(--content)] space-y-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="font-bold ${briefing.tacProg.urgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Tac Op (${esc(briefing.tacProg.label)})</span>
-                ${sb.primaryPillar === "tac" ? `<span class="px-1.5 py-0.5 rounded border border-[var(--warning)] text-[var(--warning)] font-bold">★ PRIMÄR</span>` : ""}
-              </div>
-              <p class="text-[var(--foreground)] leading-snug">${esc(briefing.tacProg.reminder)}</p>
-            </div>
+          <!-- Single-Row 4-Step Phase Stepper (A -> B -> C -> D) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-scroll-step="sec-step-a" data-open-step="a"
+              class="px-2.5 py-2 rounded-lg border text-left text-xs cursor-pointer transition bg-[var(--content)] ${phase.done.a ? "border-[var(--success)] text-[var(--success)]" : phase.activeStep === "a" ? "border-2 border-[var(--primary)] text-[var(--primary)]" : "border-[var(--border)] text-[var(--foreground)]"}">
+              <div class="font-bold truncate">${phase.done.a ? "✓ " : "● "}A • Initiative</div>
+            </button>
+            <button type="button" data-scroll-step="sec-step-b" data-open-step="b"
+              class="px-2.5 py-2 rounded-lg border text-left text-xs cursor-pointer transition bg-[var(--content)] ${!phase.unlocked.b ? "border-[var(--border)] opacity-50 text-[var(--muted-foreground)]" : phase.done.b ? "border-[var(--success)] text-[var(--success)]" : !iconGateDone ? "border-2 border-[var(--warning)] text-[var(--warning)]" : "border-2 border-[var(--primary)] text-[var(--primary)]"}">
+              <div class="font-bold truncate">${!phase.unlocked.b ? "🔒 " : phase.done.b ? "✓ " : !iconGateDone ? "★ " : "● "}B • Bereit${hasIconAlive && !isWp1 ? " (+1 BP)" : ""}</div>
+            </button>
+            <button type="button" data-scroll-step="sec-step-c" data-open-step="c"
+              class="px-2.5 py-2 rounded-lg border text-left text-xs cursor-pointer transition bg-[var(--content)] ${!phase.unlocked.c ? "border-[var(--border)] opacity-50 text-[var(--muted-foreground)]" : phase.done.c ? "border-[var(--success)] text-[var(--success)]" : rwMissing ? "border-2 border-[var(--error)] text-[var(--error)]" : "border-2 border-[var(--primary)] text-[var(--primary)]"}">
+              <div class="font-bold truncate">${!phase.unlocked.c ? "🔒 " : phase.done.c ? "✓ " : rwMissing ? "! " : "● "}C • Listen${rwMissing ? " (RW 2+!)" : ""}</div>
+            </button>
+            <button type="button" data-scroll-step="sec-step-d" data-open-step="d"
+              class="px-2.5 py-2 rounded-lg border text-left text-xs cursor-pointer transition bg-[var(--content)] ${!phase.unlocked.d ? "border-[var(--border)] opacity-50 text-[var(--muted-foreground)]" : phase.done.d ? "border-[var(--success)] text-[var(--success)]" : "border-2 border-[var(--primary)] text-[var(--primary)]"}">
+              <div class="font-bold truncate">${!phase.unlocked.d ? "🔒 " : phase.done.d ? "✓ " : "● "}D • Gefecht (1→6)</div>
+            </button>
           </div>
+
+          <!-- Compact Collapsible Mission Briefing (auto-opens when urgent or Detailed mode) -->
+          <details class="kt-fold rounded-xl border ${(briefing.critUrgent || briefing.killUrgent || briefing.tacProg.urgent) ? "border-[var(--warning)]" : "border-[var(--border)]"} bg-[var(--content)] px-3 py-2 text-xs" ${(!state.compactMode || briefing.critUrgent || briefing.killUrgent || briefing.tacProg.urgent) ? "open" : ""}>
+            <summary class="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--foreground)]">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="kt-chev">▸</span>
+                <span>Briefing:</span>
+                <span class="text-[var(--muted-foreground)] mono-num">Crit ${sb.critSp}/6 • Kill ${sb.killSp}/6 • Tac ${esc(briefing.tacProg.label)}</span>
+              </div>
+              ${(briefing.critUrgent || briefing.killUrgent || briefing.tacProg.urgent) ? `<span class="px-1.5 py-0.5 rounded border border-[var(--warning)] text-[var(--warning)] font-bold shrink-0">⚠ Wichtig</span>` : `<span class="text-[var(--muted-foreground)] shrink-0">Details</span>`}
+            </summary>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 pt-2.5 mt-2 border-t border-[var(--border)]">
+              <div class="p-2 rounded-lg border ${tacticBorderCls} bg-[var(--card)] space-y-0.5">
+                <div class="font-bold ${tacticTextCls}">★ ${esc(briefing.tacticBadge)}</div>
+                <p class="text-[var(--foreground)] leading-snug">${esc(briefing.tacticText)}</p>
+              </div>
+              <div class="p-2 rounded-lg border ${briefing.critUrgent ? "border-[var(--warning)]" : "border-[var(--border)]"} bg-[var(--card)] space-y-0.5">
+                <div class="font-bold ${briefing.critUrgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Crit Op (${sb.critSp}/6)${sb.primaryPillar === "crit" ? " ★" : ""}</div>
+                <p class="text-[var(--foreground)] leading-snug">${esc(briefing.critText)}</p>
+              </div>
+              <div class="p-2 rounded-lg border ${briefing.killUrgent ? "border-[var(--warning)]" : sb.killOp.isTabled ? "border-[var(--success)]" : "border-[var(--border)]"} bg-[var(--card)] space-y-0.5">
+                <div class="font-bold ${sb.killOp.isTabled ? "text-[var(--success)]" : briefing.killUrgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Kill Op (${sb.killSp}/6)${sb.primaryPillar === "kill" ? " ★" : ""}</div>
+                <p class="text-[var(--foreground)] leading-snug">${esc(briefing.killText)}</p>
+              </div>
+              <div class="p-2 rounded-lg border ${briefing.tacProg.urgent ? "border-[var(--warning)]" : "border-[var(--border)]"} bg-[var(--card)] space-y-0.5">
+                <div class="font-bold ${briefing.tacProg.urgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Tac Op (${esc(briefing.tacProg.label)})${sb.primaryPillar === "tac" ? " ★" : ""}</div>
+                <p class="text-[var(--foreground)] leading-snug">${esc(briefing.tacProg.reminder)}</p>
+              </div>
+            </div>
+          </details>
 
           ${state.bp <= 1 ? `
-            <div class="px-3 py-2 rounded-lg border ${state.bp === 0 ? "border-[var(--error)] text-[var(--error)] font-bold" : "border-[var(--warning)] text-[var(--warning)] font-semibold"} bg-[var(--content)] text-xs">
+            <div class="px-3 py-1.5 rounded-lg border ${state.bp === 0 ? "border-[var(--error)] text-[var(--error)] font-bold" : "border-[var(--warning)] text-[var(--warning)] font-semibold"} bg-[var(--content)] text-xs">
               ${esc(briefing.bpText)}
             </div>
           ` : ""}
-
-          <!-- Visual Phase Flow Diagram (Sequential A -> B -> C -> D) -->
-          <div class="grid grid-cols-1 lg:grid-cols-4 gap-2 pt-2 border-t border-[var(--border)]">
-            <div class="lg:col-span-3 rounded-lg border border-[var(--border)] bg-[var(--content)] p-2 space-y-1.5">
-              <div class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">1. Strategiephase (Schritt für Schritt A → B → C)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                <button type="button" data-scroll-step="sec-step-a" data-open-step="a"
-                  class="px-2.5 py-2 rounded-md border text-left text-xs cursor-pointer transition bg-[var(--card)] ${phase.done.a ? "border-[var(--success)] text-[var(--success)]" : phase.activeStep === "a" ? "border-2 border-[var(--primary)] text-[var(--primary)]" : "border-[var(--border)] text-[var(--foreground)]"}">
-                  <div class="font-bold">${phase.done.a ? "✓ " : "● "}A • Initiative &amp; BP</div>
-                  <div class="text-[var(--muted-foreground)] mt-0.5">W6 &amp; BP in den Pool</div>
-                </button>
-                <button type="button" data-scroll-step="sec-step-b" data-open-step="b"
-                  class="px-2.5 py-2 rounded-md border text-left text-xs cursor-pointer transition bg-[var(--card)] ${!phase.unlocked.b ? "border-[var(--border)] opacity-50 text-[var(--muted-foreground)]" : phase.done.b ? "border-[var(--success)] text-[var(--success)]" : !iconGateDone ? "border-2 border-[var(--warning)] text-[var(--warning)]" : "border-2 border-[var(--primary)] text-[var(--primary)]"}">
-                  <div class="font-bold">${!phase.unlocked.b ? "🔒 " : phase.done.b ? "✓ " : !iconGateDone ? "★ " : "● "}B • „Bereit“${hasIconAlive && !isWp1 ? " (+1 BP!)" : ""}</div>
-                  <div class="text-[var(--muted-foreground)] mt-0.5">${hasIconAlive && !isWp1 ? (rs.iconBonus ? "Ikone +1 BP kassiert" : iconGateDone ? "Ikone geprüft" : "HIER Ikone-BP holen!") : "Bereit, Rauch &amp; 2+-Marker"}</div>
-                </button>
-                <button type="button" data-scroll-step="sec-step-c" data-open-step="c"
-                  class="px-2.5 py-2 rounded-md border text-left text-xs cursor-pointer transition bg-[var(--card)] ${!phase.unlocked.c ? "border-[var(--border)] opacity-50 text-[var(--muted-foreground)]" : phase.done.c ? "border-[var(--success)] text-[var(--success)]" : rwMissing ? "border-2 border-[var(--error)] text-[var(--error)]" : "border-2 border-[var(--primary)] text-[var(--primary)]"}">
-                  <div class="font-bold">${!phase.unlocked.c ? "🔒 " : phase.done.c ? "✓ " : rwMissing ? "! " : "● "}C • Manöver &amp; Listen</div>
-                  <div class="text-[var(--muted-foreground)] mt-0.5">${hasRwEquip ? "RW 2+ &amp; Strategielisten" : "Strategielisten"}</div>
-                </button>
-              </div>
-            </div>
-
-            <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2 space-y-1.5">
-              <div class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">2. Gefechtsphase</div>
-              <button type="button" data-scroll-step="sec-step-d" data-open-step="d"
-                class="w-full px-2.5 py-2 rounded-md border text-left text-xs cursor-pointer transition bg-[var(--card)] ${!phase.unlocked.d ? "border-[var(--border)] opacity-50 text-[var(--muted-foreground)]" : phase.done.d ? "border-[var(--success)] text-[var(--success)]" : "border-2 border-[var(--primary)] text-[var(--primary)]"}">
-                <div class="font-bold">${!phase.unlocked.d ? "🔒 " : phase.done.d ? "✓ " : "● "}D • Aktivieren (1 → 6)</div>
-                <div class="text-[var(--muted-foreground)] mt-0.5">Bewegen, Kämpfen &amp; Wertung</div>
-              </button>
-            </div>
-          </div>
         </section>
 
         ${renderStepSection("a", "sec-step-a", "Schritt A — Strategiephase: Initiative &amp; BP-Einkommen", "", "", stepABody)}
@@ -7437,6 +7448,10 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
         });
+      });
+
+      document.querySelectorAll("[data-toggle-compact]").forEach(el => {
+        el.addEventListener("click", () => { state.compactMode = !state.compactMode; render(); });
       });
 
       document.querySelectorAll("[data-mode]").forEach(el => {
