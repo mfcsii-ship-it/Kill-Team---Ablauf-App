@@ -2981,6 +2981,8 @@
         canCounteractNow: false,
         concealBlockedByTeam: false,
         actions: [],
+        consumableActions: [],
+        allConsumablesDepleted: false,
         passiveReactions: opRules.passiveReactions || [],
         blockedReasons: []
       };
@@ -3007,12 +3009,14 @@
       const remStun = Math.max(0, gl.stun - (state.consumablesUsed.stun || 0));
       const remFrag = Math.max(0, gl.frag - (state.consumablesUsed.frag || 0));
       const remKrak = Math.max(0, gl.krak - (state.consumablesUsed.krak || 0));
-      const remBreach = hasEquip("durchbruch_sprengladung") ? Math.max(0, 1 - (state.consumablesUsed.breach || 0)) : 0;
+      const maxBreach = hasEquip("durchbruch_sprengladung") ? 1 : 0;
+      const remBreach = maxBreach > 0 ? Math.max(0, maxBreach - (state.consumablesUsed.breach || 0)) : 0;
       const weapons = getWeaponsForSlot(slot, wpKey);
       const effMove = getEffectiveMove(slot, wpKey);
       const fallBackCost = typeof teamRules.fallBackApCost === "function" ? teamRules.fallBackApCost({ slot, live: lv, wpKey }) : teamRules.fallBackApCost;
 
       const actions = [];
+      const consumableActions = [];
       const blocked = [];
 
       const isMissionAllowed = (actId) => !opRules.forbidMissionActions || (opRules.missionActionExceptions || []).includes(actId);
@@ -3138,12 +3142,6 @@
           const notes = [];
           if (hasHeavy) notes.push("Schwer hier erlaubt!");
           if (slot.type === "akolyth" && !rs.siphonUsed) notes.push("+ Heilung frei!");
-          if (remFrag + remKrak > 0 && order === "offensiv") {
-            const gParts = [];
-            if (remFrag > 0) gParts.push(`${remFrag}× Frag`);
-            if (remKrak > 0) gParts.push(`${remKrak}× Spreng`);
-            notes.push(`+ ${gParts.join("/")} ≤6"`);
-          }
           if (hasBolter && hasEquip("verderbte_geschosse") && !rs.taintedUsed) notes.push("+ Verderbte Geschosse");
           if (slot.mark === "NURGLE") {
             if (hasBpForPloy) notes.push("Böse Aura ≤3\" (1 BP)");
@@ -3181,24 +3179,97 @@
           star: wpNum === 1 || order === "defensiv" || slot.type === "ikonentraeger"
         });
 
-        // Rauchgranate
-        if (remSmoke > 0) {
-          actions.push({
+        // Clickable Consumables (Rauch, Blend, Frag, Spreng, Durchbruch) synced 1:1 with Ausrüstung-Zähler
+        if (gl.smoke > 0) {
+          const smokeStar = remSmoke > 0 && (state.oppMode === "turtle" || opp.isShootingHeavy);
+          consumableActions.push({
             id: "rauchgranate",
-            label: "Rauchgranate werfen",
-            detail: `≤6" Wurf, 1"-Rauchzone • ${remSmoke} übrig`,
-            star: state.oppMode === "turtle" || opp.isShootingHeavy
+            key: "smoke",
+            label: "Rauchgranate",
+            detail: `≤6" Wurf, 1"-Rauchzone`,
+            rem: remSmoke,
+            max: gl.smoke,
+            depleted: remSmoke === 0,
+            star: smokeStar
           });
+          if (remSmoke > 0) {
+            actions.push({
+              id: "rauchgranate",
+              consumableKey: "smoke",
+              label: "Rauchgranate werfen",
+              detail: `≤6" Wurf, 1"-Rauchzone • ${remSmoke} übrig`,
+              star: smokeStar
+            });
+          }
         }
 
-        // Blendgranate
-        if (remStun > 0) {
-          actions.push({
+        if (gl.stun > 0) {
+          const stunStar = remStun > 0 && ((wpNum >= 2 && (state.tacOp === "saeubern" || state.tacOp === "banner")) || wpNum >= 3);
+          consumableActions.push({
             id: "blendgranate",
-            label: "Blendgranate werfen",
-            detail: `≤6" (+1"), 2+/3+ → −1 APG • ${remStun} übrig`,
-            star: (wpNum >= 2 && (state.tacOp === "saeubern" || state.tacOp === "banner")) || wpNum >= 3
+            key: "stun",
+            label: "Blendgranate",
+            detail: `≤6" (+1"), 2+/3+ → −1 APG`,
+            rem: remStun,
+            max: gl.stun,
+            depleted: remStun === 0,
+            star: stunStar
           });
+          if (remStun > 0) {
+            actions.push({
+              id: "blendgranate",
+              consumableKey: "stun",
+              label: "Blendgranate werfen",
+              detail: `≤6" (+1"), 2+/3+ → −1 APG • ${remStun} übrig`,
+              star: stunStar
+            });
+          }
+        }
+
+        if (gl.frag > 0 && (order === "offensiv" || teamRules.concealAllowsShoot)) {
+          const fragStar = remFrag > 0 && state.oppMode === "turtle";
+          consumableActions.push({
+            id: "fraggranate",
+            key: "frag",
+            label: "Fraggranate",
+            detail: `≤6" Expl. 2", 4A 4+ 2/4`,
+            rem: remFrag,
+            max: gl.frag,
+            depleted: remFrag === 0,
+            star: fragStar
+          });
+          if (remFrag > 0) {
+            actions.push({
+              id: "fraggranate",
+              consumableKey: "frag",
+              label: "Fraggranate werfen",
+              detail: `≤6" Expl. 2", 4A 4+ 2/4 • ${remFrag} übrig`,
+              star: fragStar
+            });
+          }
+        }
+
+        if (gl.krak > 0 && (order === "offensiv" || teamRules.concealAllowsShoot)) {
+          const krakStar = remKrak > 0 && opp.wounds >= 12;
+          consumableActions.push({
+            id: "sprenggranate",
+            key: "krak",
+            label: "Sprenggranate",
+            detail: `≤6" D1, 4A 4+ 4/5`,
+            rem: remKrak,
+            max: gl.krak,
+            depleted: remKrak === 0,
+            star: krakStar
+          });
+          if (remKrak > 0) {
+            actions.push({
+              id: "sprenggranate",
+              consumableKey: "krak",
+              label: "Sprenggranate werfen",
+              detail: `≤6" D1, 4A 4+ 4/5 • ${remKrak} übrig`,
+              star: krakStar
+            });
+          }
         }
 
         // Tragbare Barrikade
@@ -3212,14 +3283,27 @@
         }
 
         // Indoor-spezifische Aktionen
-        if (state.mapType === "indoor" && remBreach > 0) {
+        if (state.mapType === "indoor" && maxBreach > 0) {
           if (isMissionAllowed("durchbruch")) {
-            actions.push({
+            consumableActions.push({
               id: "durchbruch",
-              label: "Durchbruch (Sprengladung)",
-              detail: `1×/Gef. durch Wand (${remBreach} übrig)`,
-              star: true
+              key: "breach",
+              label: "Durchbruch-Ladung",
+              detail: "1×/Gef. durch Wand",
+              rem: remBreach,
+              max: maxBreach,
+              depleted: remBreach === 0,
+              star: remBreach > 0
             });
+            if (remBreach > 0) {
+              actions.push({
+                id: "durchbruch",
+                consumableKey: "breach",
+                label: "Durchbruch (Sprengladung)",
+                detail: `1×/Gef. durch Wand (${remBreach} übrig)`,
+                star: true
+              });
+            }
           } else {
             blocked.push("Durchbruch (blockiert)");
           }
@@ -3277,6 +3361,8 @@
       const sortedActions = actions.filter(a => a.star).concat(actions.filter(a => !a.star));
 
       baseResult.actions = sortedActions;
+      baseResult.consumableActions = consumableActions;
+      baseResult.allConsumablesDepleted = consumableActions.length > 0 && consumableActions.every(c => c.depleted);
       baseResult.blockedReasons = blocked;
       baseResult.canCounteractNow = allFriendlyExpended && !countered && sortedActions.length > 0;
       return baseResult;
@@ -6369,13 +6455,45 @@
                           <div class="font-semibold text-[var(--warning)]">${esc(cInfo.blockedReasons.join(" • "))}</div>
                         ` : `
                           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                            ${cInfo.actions.map(a => `
+                            ${cInfo.actions.filter(a => !a.consumableKey).map(a => `
                               <div class="px-2 py-1 rounded border bg-[var(--content)] text-xs ${a.star ? "border-[var(--warning)]" : "border-[var(--border)]"}">
                                 <div class="font-bold text-[var(--foreground)]">${a.star ? "★ " : ""}${esc(a.label)}</div>
                                 ${a.detail ? `<div class="text-[var(--muted-foreground)] leading-snug">${esc(a.detail)}</div>` : ""}
                               </div>
                             `).join("")}
                           </div>
+                          ${cInfo.consumableActions.length > 0 ? `
+                            <div data-counter-grenades-box="${slot.slotId}" data-depleted="${cInfo.allConsumablesDepleted ? "1" : "0"}"
+                              class="p-2 rounded-lg border bg-[var(--content)] space-y-1.5 transition ${cInfo.allConsumablesDepleted ? "border-[var(--border)] opacity-45" : "border-[var(--border)]"}">
+                              <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+                                <span class="font-bold ${cInfo.allConsumablesDepleted ? "text-[var(--muted-foreground)] line-through" : "text-[var(--foreground)]"}">
+                                  Granaten &amp; Ausrüstung
+                                </span>
+                                <span class="text-xs ${cInfo.allConsumablesDepleted ? "text-[var(--muted-foreground)] font-semibold" : "text-[var(--muted-foreground)]"}">
+                                  ${cInfo.allConsumablesDepleted ? "Alle verbraucht (0 übrig)" : "Klick → im Ausrüstung-Zähler abhaken"}
+                                </span>
+                              </div>
+                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                                ${cInfo.consumableActions.map(ca => `
+                                  <button type="button" data-counter-use-cons="${ca.key}" data-cons-max="${ca.max}" ${ca.depleted ? "disabled" : ""}
+                                    title="${ca.depleted ? `${esc(ca.label)} verbraucht (im Ausrüstung-Zähler oben wiederherstellbar)` : `Klick verbraucht 1× ${esc(ca.label)} im Ausrüstung-Zähler`}"
+                                    class="px-2 py-1.5 rounded border text-left text-xs transition ${ca.depleted
+                                      ? "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] opacity-50 line-through cursor-not-allowed"
+                                      : ca.star
+                                      ? "border-[var(--warning)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer hover:border-[var(--primary)]"
+                                      : "border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer hover:opacity-90"}">
+                                    <div class="flex items-center justify-between gap-1.5">
+                                      <span class="font-bold truncate">${ca.star ? "★ " : ""}${esc(ca.label)}</span>
+                                      <span class="px-1.5 py-0.5 rounded border text-xs font-bold mono-num shrink-0 ${ca.depleted ? "border-[var(--border)] text-[var(--muted-foreground)]" : "border-[var(--primary)] text-[var(--primary)] bg-[var(--content)]"}">
+                                        ${ca.rem}/${ca.max}
+                                      </span>
+                                    </div>
+                                    <div class="text-[var(--muted-foreground)] leading-snug">${ca.depleted ? "Verbraucht" : esc(ca.detail)}</div>
+                                  </button>
+                                `).join("")}
+                              </div>
+                            </div>
+                          ` : ""}
                         `}
 
                         ${cInfo.passiveReactions.length > 0 ? `
@@ -7466,6 +7584,18 @@
           const cur = state.consumablesUsed[k] || 0;
           state.consumablesUsed[k] = cur >= max ? 0 : cur + 1;
           render();
+        });
+      });
+      document.querySelectorAll("[data-counter-use-cons]").forEach(el => {
+        el.addEventListener("click", () => {
+          if (el.disabled) return;
+          const k = el.dataset.counterUseCons;
+          const max = Number(el.dataset.consMax) || 0;
+          const cur = Number(state.consumablesUsed[k] || 0);
+          if (cur < max) {
+            state.consumablesUsed[k] = cur + 1;
+            render();
+          }
         });
       });
       document.querySelectorAll("[data-toggle-tainted]").forEach(el => {
