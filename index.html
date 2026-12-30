@@ -4115,7 +4115,6 @@
       const activeArchId = opp ? (opp.archetype || opp.id) : null;
       const activeArchObj = activeArchId ? ARCHETYPES.find(a => a.id === activeArchId) : null;
       const archTeams = activeArchId ? OPPONENTS.filter(o => o.archetype === activeArchId) : [];
-      const otherTeams = activeArchId ? OPPONENTS.filter(o => o.archetype !== activeArchId) : [];
       const filtered = q
         ? OPPONENTS.filter(o => (`${o.nameDe} ${o.nameEn} ${o.group}`).toLowerCase().includes(q))
         : [];
@@ -4344,14 +4343,9 @@
                     <select id="enemy-team-select"
                       class="w-full bg-[var(--card)] border border-[var(--primary)] rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-[var(--foreground)] cursor-pointer">
                       <option value="${activeArchObj.id}" ${state.enemyId === activeArchObj.id ? "selected" : ""}>★ Allgemeiner Archetyp: ${esc(activeArchObj.name)} (${esc(activeArchObj.sub)})</option>
-                      <optgroup label="${esc(activeArchObj.name)} (${archTeams.length} Teams)">
+                      <optgroup label="${esc(activeArchObj.name)} (${archTeams.length} ${archTeams.length === 1 ? "Team" : "Teams"})">
                         ${archTeams.map(o => `<option value="${o.id}" ${state.enemyId === o.id ? "selected" : ""}>${esc(o.nameDe)} (${esc(o.models)} Mod. • ${esc(o.woundsLabel)} • ${esc(o.group)})</option>`).join("")}
                       </optgroup>
-                      ${otherTeams.length ? `
-                        <optgroup label="Weitere Kill Teams (${otherTeams.length} Teams)">
-                          ${otherTeams.map(o => `<option value="${o.id}" ${state.enemyId === o.id ? "selected" : ""}>${esc(o.nameDe)} (${esc(o.models)} Mod. • ${esc(o.group)})</option>`).join("")}
-                        </optgroup>
-                      ` : ""}
                     </select>
                   </div>
                   <div class="space-y-1">

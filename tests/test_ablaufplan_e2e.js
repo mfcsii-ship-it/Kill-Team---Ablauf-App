@@ -623,24 +623,36 @@ test("Aktive Effekte", "Team-agnostische Erweiterbarkeit: Neues eigenes Team mit
   assert.strictEqual(env.run(`getActiveEffectsForSlot(getSlot('slot1'), 'wp2').stepCEffects.some(e => e.id === 'doktrin_def')`), false);
 });
 
-test("App-Flow", "Gegnerliste erscheint erst nach Archetyp-Wahl als kompaktes Dropdown statt offener 50er-Liste", () => {
+test("App-Flow", "Gegner-Dropdown zeigt für jeden der 5 Archetypen ausschließlich die passenden Teams", () => {
   const env = createAppEnv();
   env.run(`state = defaultState(); state.screen = 'setup'; state.setupSection = 'overview'; render();`);
   const beforeHtml = env.domMap["app-main"].innerHTML;
   assert.ok(!beforeHtml.includes('id="enemy-team-select"'), "Dropdown darf erst nach Archetyp-Wahl erscheinen");
   assert.ok(!beforeHtml.includes("Todeskorps (Krieg)"), "Offene 50-Team-Liste darf nicht mehr sichtbar sein");
 
-  // Select Archetype -> Dropdown appears with matching teams
-  env.run(`selectOpponentById('arch_elite', true);`);
-  const afterArch = env.domMap["app-main"].innerHTML;
-  assert.ok(afterArch.includes('id="enemy-team-select"'), "Dropdown #enemy-team-select muss nach Archetyp-Wahl erscheinen");
-  assert.ok(afterArch.includes("Engel des Todes"), "Passende Elite-Teams müssen im Dropdown stehen");
+  // Verify strict filtering across ALL 5 archetypes
+  const checks = [
+    { arch: "arch_horde", mustHave: "Todeskorps (Krieg)", mustNotHave: "Engel des Todes" },
+    { arch: "arch_shoot", mustHave: "Kasrkin", mustNotHave: "Todeskorps (Krieg)" },
+    { arch: "arch_elite", mustHave: "Engel des Todes", mustNotHave: "Todeskorps (Krieg)" },
+    { arch: "arch_fly",   mustHave: "Mandraks", mustNotHave: "Kasrkin" },
+    { arch: "arch_lotd",  mustHave: "Legion of the Damned", mustNotHave: "Engel des Todes" }
+  ];
+  checks.forEach(({ arch, mustHave, mustNotHave }) => {
+    env.run(`selectOpponentById('${arch}', true);`);
+    const htmlNow = env.domMap["app-main"].innerHTML;
+    const ddMatch = htmlNow.match(/<select id="enemy-team-select"[\s\S]*?<\/select>/);
+    assert.ok(ddMatch, `Dropdown fehlt für ${arch}`);
+    const ddHtml = ddMatch[0];
+    assert.ok(ddHtml.includes(mustHave), `${arch}: ${mustHave} fehlt im Dropdown`);
+    assert.ok(!ddHtml.includes(mustNotHave), `${arch}: Fremdteam ${mustNotHave} darf nicht im Dropdown erscheinen!`);
+  });
 
   // Pick a specific team from the dropdown
-  const dd = env.registerDyn("enemy-team-select", null, { value: "todeskorps" });
+  const dd = env.registerDyn("enemy-team-select", null, { value: "legion_of_the_damned" });
   env.run(`bindDynamicEvents();`);
-  dd.dispatch("change", { target: { value: "todeskorps" } });
-  assert.strictEqual(env.run(`state.enemyId`), "todeskorps");
+  dd.dispatch("change", { target: { value: "legion_of_the_damned" } });
+  assert.strictEqual(env.run(`state.enemyId`), "legion_of_the_damned");
 });
 
 // Print summary report
