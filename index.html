@@ -6456,10 +6456,12 @@
                         ` : `
                           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
                             ${cInfo.actions.filter(a => !a.consumableKey).map(a => `
-                              <div class="px-2 py-1 rounded border bg-[var(--content)] text-xs ${a.star ? "border-[var(--warning)]" : "border-[var(--border)]"}">
+                              <button type="button" data-counter-exec="${slot.slotId}" data-counter-act="${esc(a.id)}"
+                                title="Klick → ${esc(a.label)} als Gegenmaßnahme abhaken"
+                                class="px-2 py-1.5 rounded border bg-[var(--content)] text-left text-xs cursor-pointer transition hover:border-[var(--primary)] ${a.star ? "border-[var(--warning)]" : "border-[var(--border)]"}">
                                 <div class="font-bold text-[var(--foreground)]">${a.star ? "★ " : ""}${esc(a.label)}</div>
                                 ${a.detail ? `<div class="text-[var(--muted-foreground)] leading-snug">${esc(a.detail)}</div>` : ""}
-                              </div>
+                              </button>
                             `).join("")}
                           </div>
                           ${cInfo.consumableActions.length > 0 ? `
@@ -6470,13 +6472,13 @@
                                   Granaten &amp; Ausrüstung
                                 </span>
                                 <span class="text-xs ${cInfo.allConsumablesDepleted ? "text-[var(--muted-foreground)] font-semibold" : "text-[var(--muted-foreground)]"}">
-                                  ${cInfo.allConsumablesDepleted ? "Alle verbraucht (0 übrig)" : "Klick → im Ausrüstung-Zähler abhaken"}
+                                  ${cInfo.allConsumablesDepleted ? "Alle verbraucht (0 übrig)" : "Klick → verbrauchen & Gegenm. abhaken"}
                                 </span>
                               </div>
                               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
                                 ${cInfo.consumableActions.map(ca => `
-                                  <button type="button" data-counter-use-cons="${ca.key}" data-cons-max="${ca.max}" ${ca.depleted ? "disabled" : ""}
-                                    title="${ca.depleted ? `${esc(ca.label)} verbraucht (im Ausrüstung-Zähler oben wiederherstellbar)` : `Klick verbraucht 1× ${esc(ca.label)} im Ausrüstung-Zähler`}"
+                                  <button type="button" data-counter-use-cons="${ca.key}" data-cons-max="${ca.max}" data-counter-slot="${slot.slotId}" ${ca.depleted ? "disabled" : ""}
+                                    title="${ca.depleted ? `${esc(ca.label)} verbraucht (im Ausrüstung-Zähler oben wiederherstellbar)` : `Klick verbraucht 1× ${esc(ca.label)} & hakt Gegenmaßnahme ab`}"
                                     class="px-2 py-1.5 rounded border text-left text-xs transition ${ca.depleted
                                       ? "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] opacity-50 line-through cursor-not-allowed"
                                       : ca.star
@@ -6523,7 +6525,7 @@
                     </button>
                     <button type="button" data-op-counter="${slot.slotId}"
                       class="px-2.5 py-1 rounded-md text-xs font-semibold border cursor-pointer transition ${countered ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--card)]" : "border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--card)] hover:text-[var(--foreground)]"}">
-                      ${countered ? "✓ Gegenm. genutzt" : "+ Gegenm. (1 AP)"}
+                      ${countered ? "✓ Gegenm. genutzt" : "+ Gegenmaßnahme"}
                     </button>
                   </div>
                 ` : ""}
@@ -7594,6 +7596,11 @@
           const cur = Number(state.consumablesUsed[k] || 0);
           if (cur < max) {
             state.consumablesUsed[k] = cur + 1;
+            const slotId = el.dataset.counterSlot;
+            const curRs = state[state.tab];
+            if (slotId && curRs && curRs.opCounter) {
+              curRs.opCounter[slotId] = true;
+            }
             render();
           }
         });
@@ -8146,6 +8153,15 @@
         el.addEventListener("click", () => {
           const id = el.dataset.opCounter;
           rs.opCounter[id] = !rs.opCounter[id];
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-counter-exec]").forEach(el => {
+        el.addEventListener("click", () => {
+          const id = el.dataset.counterExec;
+          if (!id) return;
+          rs.opCounter[id] = true;
           render();
         });
       });

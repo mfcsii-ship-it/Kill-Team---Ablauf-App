@@ -792,7 +792,7 @@ test("Kernfunktionen", "Strategie-Anpassung reagiert dynamisch auf Gegner-Crit/T
   assert.ok(ausRec.text.includes("VORSPRUNG"), "Kämpfer-Zugplan muss Vorsprung-Lockdown anzeigen");
 });
 
-test("Kernfunktionen", "Klickbare Granaten in Gegenmaßnahmen synchronisieren Ausrüstung-Zähler & grauen Bereich bei 0 aus", () => {
+test("Kernfunktionen", "Klickbare Gegenmaßnahmen & Granaten aktivieren Gegenm.-Button, entfernen (1 AP) & synchronisieren Ausrüstung-Zähler", () => {
   const env = createAppEnv();
   env.run(`
     state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.tab = 'wp2';
@@ -801,30 +801,44 @@ test("Kernfunktionen", "Klickbare Granaten in Gegenmaßnahmen synchronisieren Au
     state.wp2.stepCDone = true; state.wp2.stepExpanded = { d: true };
     render();
   `);
+  const initHtml = env.domMap["app-main"].innerHTML;
+  assert.ok(initHtml.includes("+ Gegenmaßnahme"), "Button muss '+ Gegenmaßnahme' zeigen");
+  assert.ok(!initHtml.includes("+ Gegenm. (1 AP)"), "'(1 AP)' darf nicht mehr auf dem Gegenmaßnahme-Button stehen");
+  assert.ok(initHtml.includes('data-counter-exec="slot2"'), "Reguläre Gegenmaßnahmen müssen klickbar sein");
+
   // Initially 1 smoke + 1 stun available -> not depleted
   assert.strictEqual(env.run(`getAvailableCounteractions(getSlot('slot0'), 'wp2').allConsumablesDepleted`), false);
   assert.ok(env.domMap["hud-consumables"].innerHTML.includes("Rauch: 1/1"));
   assert.ok(env.domMap["hud-consumables"].innerHTML.includes("Blend: 1/1"));
-  assert.ok(env.domMap["app-main"].innerHTML.includes('data-counter-use-cons="smoke"'));
-  assert.ok(env.domMap["app-main"].innerHTML.includes('data-counter-use-cons="stun"'));
+  assert.ok(initHtml.includes('data-counter-use-cons="smoke"'));
+  assert.ok(initHtml.includes('data-counter-use-cons="stun"'));
 
-  // Click Rauch inside fighter counteractions -> updates Ausrüstung-Zähler to 0/1, keeps Blend active
-  const smokeBtn = env.registerDyn("btn-c-smoke", "[data-counter-use-cons]", { dataset: { counterUseCons: "smoke", consMax: "1" } });
+  // 1. Click a regular counteraction (e.g. Positionswechsel on slot2) -> activates Gegenmaßnahme for slot2
+  const execBtn = env.registerDyn("btn-c-exec", "[data-counter-exec]", { dataset: { counterExec: "slot2", counterAct: "positionswechsel" } });
+  env.run(`bindDynamicEvents();`);
+  execBtn.dispatch("click");
+  assert.strictEqual(env.run(`state.wp2.opCounter.slot2`), true, "Klick auf Positionswechsel/Sprinten/Marker muss Gegenmaßnahme aktivieren");
+
+  // 2. Click Rauch inside slot0 counteractions -> updates Ausrüstung-Zähler to 0/1 AND activates Gegenmaßnahme for slot0!
+  env.clearDyn();
+  const smokeBtn = env.registerDyn("btn-c-smoke", "[data-counter-use-cons]", { dataset: { counterUseCons: "smoke", consMax: "1", counterSlot: "slot0" } });
   env.run(`bindDynamicEvents();`);
   smokeBtn.dispatch("click");
   assert.strictEqual(env.run(`state.consumablesUsed.smoke`), 1, "Rauch muss als verbraucht markiert sein");
+  assert.strictEqual(env.run(`state.wp2.opCounter.slot0`), true, "Klick auf Rauchgranate muss Gegenmaßnahme für slot0 aktivieren");
   assert.ok(env.domMap["hud-consumables"].innerHTML.includes("Rauch: 0/1"), "Ausrüstung-Zähler muss Rauch: 0/1 zeigen");
   assert.strictEqual(env.run(`getAvailableCounteractions(getSlot('slot1'), 'wp2').allConsumablesDepleted`), false, "Blend ist noch da → Bereich noch aktiv");
-  assert.ok(env.domMap["app-main"].innerHTML.includes('data-counter-use-cons="smoke" data-cons-max="1" disabled'), "Rauch-Button unter Kriegern muss ausgegraut/disabled sein");
+  assert.ok(env.domMap["app-main"].innerHTML.includes('data-counter-use-cons="smoke" data-cons-max="1" data-counter-slot="slot1" disabled'), "Rauch-Button unter Kriegern muss ausgegraut/disabled sein");
 
-  // Click Blend inside fighter counteractions -> both 0/1 -> entire grenade area grays out across all fighters!
+  // 3. Click Blend inside slot1 counteractions -> activates Gegenmaßnahme for slot1 AND grays out entire grenade bar across remaining fighters!
   env.clearDyn();
-  const stunBtn = env.registerDyn("btn-c-stun", "[data-counter-use-cons]", { dataset: { counterUseCons: "stun", consMax: "1" } });
+  const stunBtn = env.registerDyn("btn-c-stun", "[data-counter-use-cons]", { dataset: { counterUseCons: "stun", consMax: "1", counterSlot: "slot1" } });
   env.run(`bindDynamicEvents();`);
   stunBtn.dispatch("click");
   assert.strictEqual(env.run(`state.consumablesUsed.stun`), 1, "Blend muss als verbraucht markiert sein");
+  assert.strictEqual(env.run(`state.wp2.opCounter.slot1`), true, "Klick auf Blendgranate muss Gegenmaßnahme für slot1 aktivieren");
   assert.ok(env.domMap["hud-consumables"].innerHTML.includes("Blend: 0/1"), "Ausrüstung-Zähler muss Blend: 0/1 zeigen");
-  assert.strictEqual(env.run(`getAvailableCounteractions(getSlot('slot0'), 'wp2').allConsumablesDepleted`), true, "Alle Granaten weg → allConsumablesDepleted muss true sein");
+  assert.strictEqual(env.run(`getAvailableCounteractions(getSlot('slot3'), 'wp2').allConsumablesDepleted`), true, "Alle Granaten weg → allConsumablesDepleted muss true sein");
   assert.ok(env.domMap["app-main"].innerHTML.includes('data-depleted="1"'), "Granaten-Bereich unter den Kriegern muss als komplett ausgegraut markiert sein");
   assert.ok(env.domMap["app-main"].innerHTML.includes("Alle verbraucht (0 übrig)"), "Hinweis 'Alle verbraucht (0 übrig)' fehlt");
 });
