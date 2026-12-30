@@ -695,6 +695,103 @@ test("App-Flow", "Kompakt-Modus (Progressive Disclosure): Standard aktiv, Toggle
   assert.ok(/<details class="kt-fold[^"]*border-\[var\(--accent\)\]" open>/.test(counterHtml), "Aktive Gegenmaßnahmen müssen auch im Kompakt-Modus automatisch aufgeklappt sein");
 });
 
+test("Kernfunktionen", "Crit-Op-Limit je Mission & WP: WP 1 immer 0 SP, missionsabhängige WP-Obergrenzen & Gegner-Crit/Tac-Eingabe", () => {
+  const env = createAppEnv();
+  // Verify mission-specific WP caps across packs
+  assert.strictEqual(env.run(`getCritOpWpCap('secure', 'wp1')`), 0);
+  assert.strictEqual(env.run(`getCritOpWpCap('secure', 'wp2')`), 2);
+  assert.strictEqual(env.run(`getCritOpWpCap('data', 'wp2')`), 1);
+  assert.strictEqual(env.run(`getCritOpWpCap('data', 'wp4')`), 6);
+  assert.strictEqual(env.run(`getCritOpWpCap('download', 'wp2')`), 1);
+  assert.strictEqual(env.run(`getCritOpWpCap('download', 'wp3')`), 3);
+  assert.strictEqual(env.run(`getCritOpWpCap('sequence_code', 'wp2')`), 0);
+  assert.strictEqual(env.run(`getCritOpWpCap('sequence_code', 'wp4')`), 6);
+
+  // Clicking + in WP 1 must stay strictly 0 SP
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.critOp = 'secure'; state.tab = 'wp1';
+    state.wp1.initClaimed = 'give'; state.wp1.readyAll = true; state.wp1.readyRwHand = true; state.wp1.readySmoke = true;
+    state.wp1.rw2 = 'slot0'; state.wp1.stepCDone = true; state.wp1.stepExpanded = { d: true };
+    render();
+  `);
+  const wp1Html = env.domMap["app-main"].innerHTML;
+  assert.ok(wp1Html.includes("erst ab WP 2 (0 SP)"), "WP 1 muss klares 0-SP-Limit anzeigen");
+  const incWp1 = env.registerDyn("crit-inc-wp1", "[data-crit-sp]", { dataset: { critSp: "1", critWp: "wp1" } });
+  env.run(`bindDynamicEvents();`);
+  incWp1.dispatch("click");
+  assert.strictEqual(env.run(`state.wp1.critSp`), 0, "WP 1 Crit Op darf niemals über 0 SP steigen!");
+
+  // In WP 2 with 'secure' (max 2/WP), clicking + 5 times must cap at 2 for both own and enemy Crit Op
+  env.clearDyn();
+  env.run(`state.tab = 'wp2'; render();`);
+  for (let i = 0; i < 5; i++) {
+    env.clearDyn();
+    const myBtn = env.registerDyn("my-c", "[data-crit-sp]", { dataset: { critSp: "1", critWp: "wp2" } });
+    const oppBtn = env.registerDyn("opp-c", "[data-enemy-crit-sp]", { dataset: { enemyCritSp: "1", critWp: "wp2" } });
+    env.run(`bindDynamicEvents();`);
+    myBtn.dispatch("click");
+    oppBtn.dispatch("click");
+  }
+  assert.strictEqual(env.run(`state.wp2.critSp`), 2, "Eigenes Crit Op (Sichern) muss bei 2 SP in WP 2 stoppen");
+  assert.strictEqual(env.run(`state.wp2.enemyCritSp`), 2, "Gegner Crit Op (Sichern) muss bei 2 SP in WP 2 stoppen");
+
+  // Switching mission to 'data' (max 1 in WP 2) must auto-clamp both own and enemy WP 2 Crit SP from 2 down to 1
+  env.run(`state.critOp = 'data'; clampCritScoresForObj(state);`);
+  assert.strictEqual(env.run(`state.wp2.critSp`), 1, "Wechsel auf 'Daten' muss WP 2 Crit SP auf 1 kappen");
+  assert.strictEqual(env.run(`state.wp2.enemyCritSp`), 1, "Wechsel auf 'Daten' muss WP 2 Gegner-Crit SP auf 1 kappen");
+
+  // Opponent Tac Op stepper caps strictly at 6 SP total across WP 1-4
+  for (let i = 0; i < 8; i++) {
+    env.clearDyn();
+    const tacBtn = env.registerDyn("opp-t", "[data-enemy-tac-sp]", { dataset: { enemyTacSp: "1", critWp: "wp2" } });
+    env.run(`bindDynamicEvents();`);
+    tacBtn.dispatch("click");
+  }
+  assert.strictEqual(env.run(`computeScoreBreakdown().enemyTacSp`), 6, "Gegner Tac Op muss bei 6 SP gedeckelt sein");
+});
+
+test("Kernfunktionen", "Strategie-Anpassung reagiert dynamisch auf Gegner-Crit/Tac-Punkte (Aufholjagd vs. Vorsprung-Lockdown)", () => {
+  const env = createAppEnv();
+  // Scenario A: Behind in WP 3 (Enemy leads 2:0 Crit and 3:0 Tac -> -5 Base SP -> trailing_critical!)
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.critOp = 'secure';
+    state.tab = 'wp3';
+    state.wp2.enemyCritSp = 2;
+    state.wp2.enemyTacSp = 3;
+    state.wp3.initClaimed = 'keep'; state.wp3.readyAll = true; state.wp3.readyRwHand = true; state.wp3.readySmoke = true;
+    state.wp3.iconChecked = true; state.wp3.rw2 = 'slot0'; state.wp3.stepCDone = true; state.wp3.stepExpanded = { a: true, d: true };
+    render();
+  `);
+  const momBehind = env.run(`getScoreMomentumContext('wp3')`);
+  assert.strictEqual(momBehind.status, "trailing_critical");
+  assert.strictEqual(momBehind.baseDiff, -5);
+  const briefBehind = env.run(`getMissionBriefing('wp3')`);
+  assert.ok(briefBehind.tacticBadge.includes("AUFHOLJAGD"), "Briefing-Badge muss bei Rückstand auf AUFHOLJAGD wechseln");
+  assert.strictEqual(env.run(`getRecommendedPloys('wp3').blut`), true, "Aufholjagd muss offensives 'Blut für den Blutgott' empfehlen");
+  const ikoSlotId = env.run(`state.roster.find(s => s.type === 'ikonentraeger').slotId`);
+  assert.ok(env.run(`getSlotRecipe(getSlot('${ikoSlotId}'), 'wp3').text`).includes("AUFHOLJAGD"), "Kämpfer-Zugplan muss Aufholjagd-Anweisung enthalten");
+  assert.ok(env.domMap["app-main"].innerHTML.includes("Initiative behalten (Aufholjagd"), "Schritt A muss bei Aufholjagd Initiative behalten empfehlen");
+
+  // Scenario B: Clear lead in WP 4 (You lead 4:1 Crit, 4:1 Tac -> +6 Base SP -> leading_safe Lockdown!)
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.critOp = 'secure';
+    state.tab = 'wp4';
+    state.wp2.critSp = 2; state.wp3.critSp = 2; state.sp = 4;
+    state.wp2.enemyCritSp = 1; state.wp2.enemyTacSp = 1;
+    render();
+  `);
+  const momAhead = env.run(`getScoreMomentumContext('wp4')`);
+  assert.strictEqual(momAhead.status, "leading_safe");
+  assert.ok(momAhead.baseDiff >= 5);
+  const ploysAhead = env.run(`getRecommendedPloys('wp4')`);
+  assert.strictEqual(ploysAhead.unverr, true, "Vorsprung-Lockdown muss defensives 'Unverrückbar' empfehlen");
+  assert.strictEqual(ploysAhead.schnell, true, "Vorsprung-Lockdown muss defensives 'Schnelligkeit' empfehlen");
+  const ausSlotId = env.run(`state.roster.find(s => s.type === 'auserkorener').slotId`);
+  const ausRec = env.run(`getSlotRecipe(getSlot('${ausSlotId}'), 'wp4')`);
+  assert.ok(ausRec.order.startsWith("DEF"), "Vorsprung-Lockdown muss Offensive Kämpfer auf DEF. / SAFE schalten");
+  assert.ok(ausRec.text.includes("VORSPRUNG"), "Kämpfer-Zugplan muss Vorsprung-Lockdown anzeigen");
+});
+
 // Print summary report
 const passed = results.filter(r => r.status === "PASS");
 const failed = results.filter(r => r.status === "FAIL");

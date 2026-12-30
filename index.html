@@ -560,113 +560,135 @@
     ];
 
     // All official Crit Ops across KT 3rd Ed (2024), Approved Ops 2025, and Approved Ops 2026
+    // maxByWp defines the official per-Turning-Point SP cap (WP 1 is always 0 SP; total game cap is 6 SP)
     const CRIT_OPS = {
       // Shared classics (2024, 2025, 2026)
       secure: {
         id: "secure", num: 1, name: "Sichern (Secure)", action: "Sichern (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "Aktion Sichern (1 AP, ungebunden) sichert kontroll. Marker dauerhaft bis Gegner ihn sichert. Ende WP 2–4: ≥1 gesichert = 1 SP; mehr als Gegner = +1 SP.",
         tip: "M1 in WP 2 sofort per Ikonenträger sichern (bleibt dauerhaft dein!), dann Zentrum M2 mit Marterkralle & Grausigem Zeichen blocken."
       },
       loot: {
         id: "loot", num: 2, name: "Plündern (Loot)", action: "Plündern (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "Aktion Plündern (1 AP, ab WP 2, 1×/Marker/WP) an kontroll. Marker = sofort 1 SP (max. 2 SP/WP).",
         tip: "Früh in WP 2–4 plündern, BEVOR der Gegner den Marker klaut! ASTARTES-Gegenmaßnahmen (auch Defensiv!) sind Gold wert."
       },
       transmission: {
         id: "transmission", num: 3, name: "Übertragung (Transmission)", action: "Übertragung starten (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "Aktion Übertragung starten (1 AP, ab WP 2) aktiviert Marker für diesen WP. Ende WP 2–4: ≥1 sendenden Marker kontroll. = 1 SP; mehr als Gegner = +1 SP.",
         tip: "Spät in der Runde senden oder auf dem sendenden Marker stehen bleiben (APG 4 beim Ikonenträger + Blendgranate sichern die Kontrolle!)."
       },
       // Approved Ops 2026 (new #4-#9)
       align_data: {
         id: "align_data", num: 4, name: "Datengeister ausrichten (Align Data-Spirits)", action: "Datengeist bekehren (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "Schritt „Bereit“ WP 2–4: kontroll. Marker automatisch ausgerichtet. Aktion Bekehren (1 AP) richtet neutralen aus / entfernt feindl. Ausrichtung. Ende WP 2–4: 1 SP je ausger. Marker (max. 2 SP/WP).",
         tip: "Stehe schon am Ende von WP 1 auf M1 (und ggf. M2), damit sie im Schritt „Bereit“ automatisch gratis ausgerichtet werden!"
       },
       sacred_ground: {
         id: "sacred_ground", num: 5, name: "Geweihter Boden (Sacred Ground)", action: "Entweihen (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 3, wp3: 3, wp4: 3 },
         rule: "Ende WP 2–4: kontroll. ungeweihte Marker werden geweiht → 1 SP je eigenem geweihten kontroll. Marker. Aktion Entweihen (1 AP, feindfrei) auf feindl. geweihtem Marker = sofort 1 SP.",
         tip: "M1 & M2 früh in WP 2 weihen! Bei Entweihen muss der Marker komplett feindfrei sein — erst Feinde wegräumen, dann 1 AP Entweihen."
       },
       key_extraction: {
         id: "key_extraction", num: 6, name: "Schlüssel entfernen (Key Extraction)", action: "Schlüssel entfernen (1 AP, ab WP 2, 1×/Spiel)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 4 },
         rule: "Aktion Schlüssel entfernen (1 AP, ab WP 2, 1×/Spiel) am Feindmarker = sofort 1 SP + Träger trägt Schlüssel (kein Sprinten!). Ende WP 2–4: mehr Marker = 1 SP. Spielende: Schlüssel beanspr. = 1 SP / kontroll. = 2 SP.",
         tip: "Gesalbter (Slaanesh B 7\") oder Auserkorener holt den Schlüssel — Achtung: Träger darf nicht sprinten, mit RW 2+ & Rauch decken!"
       },
       signal_pulse: {
         id: "signal_pulse", num: 7, name: "Signalimpuls (Signal Pulse)", action: "Signal richten (1 AP, ab WP 2, 1×/WP)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 3, wp3: 3, wp4: 3 },
         rule: "Aktion Signal richten (1 AP, ab WP 2, 1×/WP): bei 2 kontroll. Markern sofort 1 SP, bei 3 Markern 2 SP! Ende WP 2–4: ≥1 aktivierter Marker kontroll. = +1 SP.",
         tip: "Zünde „Signal richten“ erst genau in dem Moment, in dem du wirklich 2 (oder 3) Marker gleichzeitig kontrollierst!"
       },
       unlock_archeotech: {
         id: "unlock_archeotech", num: 8, name: "Archäotech erschließen (Unlock Archeotech)", action: "Code eingeben (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 3, wp3: 3, wp4: 6 },
         rule: "Aktion Code eingeben (1 AP, ab WP 2) am Heim-Marker schiebt Freischalt-Token auf Mitte (1. Mal = 1 SP) oder Feindmarker (1. Mal = 2 SP). Ende WP 2–4: mehr Marker = 1 SP. Spielende: Token-Marker kontroll. = 2 SP (Mitte) / 3 SP (Feind).",
         tip: "Ikonenträger gibt in WP 2 sofort Code an M1 ein! Mitte (1+2 SP) ist super sicher; Feindmarker (2+3 SP) nur bei klarer Überzahl."
       },
       sequence_code: {
         id: "sequence_code", num: 9, name: "Codesequenz (Sequence Code)", action: "Keine (Schritt „Bereit“ WP 2–4: Zahlen 1–6)", actionAp: 0, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 0, wp3: 0, wp4: 6 },
         rule: "Schritt „Bereit“ WP 2–4: Jeder legt eine Zahl 1–6 auf seinen Marker, Initiative auf Mitte (keine Zahl doppelt im WP). Ende WP: kontroll. Zahlen einsammeln. Spielende: längste lückenlose Zahlenstraße = SP (max. 6 SP)!",
         tip: "Plane deine Zahlenstraße voraus (z. B. 1–2–3–4–5–6)! Sammle fehlende Zahlen gezielt über Ikonenträger (APG 4) & Blendgranate ein."
       },
       // Approved Ops 2025 (#4-#9)
       orb: {
         id: "orb", num: 4, name: "Sphäre (Orb)", action: "Sphäre bewegen (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "Start: Sphäre liegt auf Mitte. Aktion Sphäre bewegen (1 AP, ab WP 2) schiebt sie zwischen Mitte und Heim-/Feindmarker. Ende WP 2–4: je kontroll. Marker OHNE Sphäre = 1 SP.",
         tip: "Schiebe die Sphäre spät auf den feindlichen Marker, um dem Gegner 1 SP wegzunehmen und M1 + M2 sauber zu punkten!"
       },
       stake_claim: {
         id: "stake_claim", num: 5, name: "Anspruch erheben (Stake Claim)", action: "Strateg. Manöver WP 2–4 (jeder Marker 1×!)", actionAp: 0, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "Strateg. Manöver WP 2–4: 1 neuen Marker + Anspruch wählen (Kontrollieren ODER Feindfrei). Ende WP 2–4: mehr Marker = 1 SP; Anspruch erfüllt = +1 SP.",
         tip: "Jeder der 3 Marker muss genau 1× beansprucht werden! Nimm M1 in WP 2 (sicher!), M2 in WP 3, Feindmarker in WP 4."
       },
       energy_cells: {
         id: "energy_cells", num: 6, name: "Energiezellen (Energy Cells)", action: "Marker aufsammeln (WP2: 3 AP, WP3: 2 AP, WP4: 1 AP)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 1, wp3: 1, wp4: 4 },
         rule: "Marker können aufgehoben werden (WP 2: 3 AP, WP 3: 2 AP, WP 4: 1 AP; kein Teleport >6\"). Ende WP 2–4: mehr Marker = 1 SP. Spielende: je getragener Marker = +1 SP.",
         tip: "Mit APG 3 (bzw. 4 AP via Mutabilität!) kannst du ab WP 3 Zellen schnappen und sicher weglaufen — Dämon-Gesalbter darf NICHT aufheben!"
       },
       download: {
         id: "download", num: 7, name: "Herunterladen (Download)", action: "Download (1 AP, ab WP 3, Mitte/Feind)", actionAp: 1, wpMin: 3,
+        maxByWp: { wp1: 0, wp2: 1, wp3: 3, wp4: 5 },
         rule: "Aktion Download (1 AP, ab WP 3, 1×/Marker) auf Mitte oder Feindmarker: WP 3 = 1 SP, WP 4 = 2 SP! Ende WP 2–4: mehr nicht-heruntergeladene Marker = 1 SP.",
         tip: "In WP 2 nur Mehrheit holen; in WP 4 ist jeder Download sofort 2 SP wert (per Gegenmaßnahme oder 3. AP sichern)!"
       },
       data: {
         id: "data", num: 8, name: "Daten (Data)", action: "Daten sammeln (1 AP, WP 2–4) • Daten senden (1 AP, WP 4)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 1, wp3: 1, wp4: 6 },
         rule: "Daten sammeln (1 AP, WP 2–4, 1×/Marker/WP) legt 1 Datenpunkt drauf. Ende WP 2–3: mehr gesammelt = 1 SP. WP 4: Daten senden (1 AP) = sofort SP pro Datenpunkt!",
         tip: "VERGISS IN WP 4 „DATEN SENDEN“ NICHT! Sammle WP 2–3 fleißig auf M1/M2 und sende sie in WP 4 sicher ab!"
       },
       reboot: {
         id: "reboot", num: 9, name: "Neustart (Reboot)", action: "Neustart (2 AP, ab WP 2)", actionAp: 2, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 3, wp3: 3, wp4: 3 },
         rule: "Strateg. Manöver: 1 Marker wird für den WP inaktiv (geheime 1–3-Wahl). Aktion Neustart (2 AP) reaktiviert ihn. Ende WP 2–4: je kontroll. aktiver Marker = 1 SP.",
         tip: "Neustart kostet 2 AP (nicht als Gegenmaßnahme möglich!). Mit APG 3 kannst du trotzdem noch 1× bewegen oder kämpfen."
       },
       // Kill Team 3rd Ed (2024) unique Crit Ops (#4-#9)
       upload_24: {
         id: "upload_24", num: 4, name: "Upload (KT ’24)", action: "Upload (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "1 AP Upload sammelt Upload-Punkte am Marker. Ende WP 2–4: Kontrollierte Upload-Marker punkten nach 2024-Schema (max. 2 SP/WP).",
         tip: "Ikonenträger + Gegenmaßnahmen nutzen, um Upload-Aktionen ohne Kampfverlust abzuschließen."
       },
       intel_24: {
         id: "intel_24", num: 5, name: "Aufklärung / Intel (KT ’24)", action: "Daten sammeln (1 AP, ab WP 2) • Senden (1 AP, WP 4)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 1, wp3: 1, wp4: 6 },
         rule: "Sammle Intel-Punkte auf Markern (WP 2–3) und löse sie spät (WP 4) für bis zu 3 SP pro Marker ein.",
         tip: "Sichere M1 mit 2–3 Intel-Punkten und vergiss in WP 4 nicht die 1-AP-Einlösung!"
       },
       extraction_24: {
         id: "extraction_24", num: 6, name: "Extraktion (KT ’24)", action: "Marker durchsuchen (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 4 },
         rule: "Durchsuche Marker (1. = 1 SP, 2. = 2 SP) und halte/extrahiere den Beutemarker bis zum Ende (Träger kein Sprinten/Angreifen).",
         tip: "Träger mit RW 2+ und Akolyth-Heilung decken; Dämon-Gesalbter darf keinen Marker tragen!"
       },
       power_surge_24: {
         id: "power_surge_24", num: 7, name: "Energieschub / Power Surge (KT ’24)", action: "Energie umleiten (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "Leite Energie auf kontroll. Marker um (sofort 1 SP / Mehrheit am Ende von WP 2–4 = 1 SP).",
         tip: "Wechsle rechtzeitig auf umgeleitete Marker und nutze APG-4-Kontrolle des Ikonenträgers."
       },
       coordinates_24: {
         id: "coordinates_24", num: 8, name: "Koordinaten (KT ’24)", action: "Koordinaten bestimmen (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "Bestimme Koordinaten an Zielmarkern für rundenweise Kontrolle & Endwertung (max. 2 SP/WP).",
         tip: "M1 & M2 konsequent mit Defensiv-Gegenmaßnahmen abarbeiten."
       },
       sabotage_24: {
         id: "sabotage_24", num: 9, name: "Sabotage (KT ’24)", action: "Sabotieren (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
+        maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 2 },
         rule: "Sabotiere den feindlichen Marker oder zentrale Ziele (1 AP) und kontrolliere mehr Marker am Rundenende.",
         tip: "Gesalbter/Auserkorener drängen ins Feindgebiet vor, während Ikonenträger M1/M2 sichert."
       }
@@ -1565,6 +1587,8 @@
         rerollsUsed: 0, // Command Re-roll (1 BP each) in this WP
         critSp: 0, // Crit Op SP scored in this WP
         tacSp: 0,  // Tac Op SP scored in this WP
+        enemyCritSp: 0, // Opponent Crit Op SP scored in this WP
+        enemyTacSp: 0,  // Opponent Tac Op SP scored in this WP
         opStatus: {}, // slotId -> "used"
         opCounter: {}, // slotId -> true
         opOrder: {}, // slotId -> "defensiv" | "offensiv"
@@ -1752,6 +1776,7 @@
         bp: 2,
         sp: 0, // Tac Op SP (0..6)
         enemyTotalSp: null, // optional manual opponent final SP (null or 0..21)
+        enemyPrimaryOp: null, // optional revealed enemy primary op ("crit" | "kill" | "tac" | null)
         oppMode: "normal", // "normal" | "turtle"
         compactMode: true, // true = streamlined table view (details 1-click away), false = all details expanded
         enemyBarOpen: false,
@@ -1765,6 +1790,39 @@
       };
     }
 
+    function getCritOpWpCap(critOpId, wpKey) {
+      const crit = CRIT_OPS[critOpId] || CRIT_OPS.secure;
+      const wpNum = wpKey && /^wp[1-4]$/.test(wpKey) ? Number(wpKey.slice(2)) : 0;
+      if (wpNum < 1 || wpNum > 4) return 0;
+      if (crit.maxByWp && typeof crit.maxByWp[wpKey] === "number") {
+        return Math.max(0, Math.min(6, crit.maxByWp[wpKey]));
+      }
+      return wpNum < (crit.wpMin || 2) ? 0 : 2;
+    }
+
+    function clampCritScoresForObj(obj) {
+      if (!obj || typeof obj !== "object") return;
+      const wpKeys = ["wp1", "wp2", "wp3", "wp4"];
+      let myRem = 6;
+      let oppCritRem = 6;
+      let oppTacRem = 6;
+      wpKeys.forEach(k => {
+        if (!obj[k] || typeof obj[k] !== "object") return;
+        const cap = getCritOpWpCap(obj.critOp, k);
+        const myRaw = Math.max(0, Math.round(Number(obj[k].critSp) || 0));
+        obj[k].critSp = Math.min(cap, myRem, myRaw);
+        myRem = Math.max(0, myRem - obj[k].critSp);
+
+        const oppCritRaw = Math.max(0, Math.round(Number(obj[k].enemyCritSp) || 0));
+        obj[k].enemyCritSp = Math.min(cap, oppCritRem, oppCritRaw);
+        oppCritRem = Math.max(0, oppCritRem - obj[k].enemyCritSp);
+
+        const oppTacRaw = Math.max(0, Math.round(Number(obj[k].enemyTacSp) || 0));
+        obj[k].enemyTacSp = Math.min(oppTacRem, oppTacRaw);
+        oppTacRem = Math.max(0, oppTacRem - obj[k].enemyTacSp);
+      });
+    }
+
     function hasActiveMatchProgress() {
       if (!state) return false;
       if (state.enemyId) return true;
@@ -1772,7 +1830,10 @@
       if (state.sp > 0 || state.bp !== 2) return true;
       if (state.enemyTracker && Number(state.enemyTracker.kills || 0) > 0) return true;
       if (state.p0 && (state.p0.marks || state.p0.tacop || state.p0.equip || state.p0.deploy)) return true;
-      return ["wp1", "wp2", "wp3", "wp4"].some(k => state[k] && (state[k].initClaimed !== null || state[k].rw2 !== null || state[k].roundDone || (state[k].critSp || 0) > 0));
+      return ["wp1", "wp2", "wp3", "wp4"].some(k => state[k] && (
+        state[k].initClaimed !== null || state[k].rw2 !== null || state[k].roundDone
+        || (state[k].critSp || 0) > 0 || (state[k].enemyCritSp || 0) > 0 || (state[k].enemyTacSp || 0) > 0
+      ));
     }
 
     function exitProgram() {
@@ -1806,6 +1867,7 @@
       if (!pk.critOps.includes(merged.critOp)) merged.critOp = pk.critOps[0];
       if (!pk.tacOps.includes(merged.tacOp)) merged.tacOp = pk.tacOps[0];
       if (!["crit", "kill", "tac"].includes(merged.primaryOp)) merged.primaryOp = "tac";
+      if (!["crit", "kill", "tac"].includes(merged.enemyPrimaryOp)) merged.enemyPrimaryOp = null;
       if (!["normal", "turtle"].includes(merged.oppMode)) merged.oppMode = "normal";
       merged.compactMode = parsed.compactMode === false ? false : true;
 
@@ -1870,8 +1932,11 @@
         if (!merged[k].stepExpanded || typeof merged[k].stepExpanded !== "object") merged[k].stepExpanded = {};
         merged[k].critSp = Math.max(0, Math.min(6, Math.round(Number(merged[k].critSp) || 0)));
         merged[k].tacSp = Math.max(0, Math.min(6, Math.round(Number(merged[k].tacSp) || 0)));
+        merged[k].enemyCritSp = Math.max(0, Math.min(6, Math.round(Number(merged[k].enemyCritSp) || 0)));
+        merged[k].enemyTacSp = Math.max(0, Math.min(6, Math.round(Number(merged[k].enemyTacSp) || 0)));
         merged[k].rerollsUsed = Math.max(0, Math.round(Number(merged[k].rerollsUsed) || 0));
       });
+      clampCritScoresForObj(merged);
       return merged;
     }
 
@@ -2310,6 +2375,25 @@
             if (tacAct && tacAct.actionAp === 1 && wpNum >= (tacAct.wpMin || 2) && state.sp < 6) {
               text += ` ⚠ 0 Gegenm. erwartet (${ectx.enemyAlive} vs. ${ectx.myAlive}) → 1 AP für „${tacAct.actionName}“ direkt in der Aktivierung nutzen!`;
             }
+          }
+        }
+      }
+
+      // 6. Live Score-Momentum Adaptation (Du vs. Gegner Crit / Kill / Tac Op)
+      if (wpNum >= 2 && ectx.enemyAlive > 0) {
+        const mom = getScoreMomentumContext(wpKey);
+        if (mom.enemyTracked) {
+          if (mom.status === "trailing_critical") {
+            if (mom.critDiff < 0 && !isDaemonNow && ["ikonentraeger", "marterkralle", "krieger"].includes(t)) {
+              isStar = true;
+              text += ` ★ AUFHOLJAGD (Crit ${mom.critDiff} SP): Marker aggressiv drehen (APG / Blendgranate)!`;
+            } else if ((mom.killDiff <= 0 || mom.tacDiff < 0) && ["auserkorener", "champion", "gesalbter", "schuetze", "schlaechter"].includes(t)) {
+              isStar = true;
+              text += ` ★ AUFHOLJAGD (${mom.baseDiff} SP): Schlüssel-Feind / gegnerischen Tac-Op-Punkter gezielt ausschalten!`;
+            }
+          } else if (mom.status === "leading_safe") {
+            if (order.startsWith("OFF")) order = "DEF. / SAFE";
+            text += ` ★ VORSPRUNG (+${mom.baseDiff} SP): Keinen Risiko-Trade — Defensiv bleiben, Marker blocken & Gegner-Aufholpunkte verweigern!`;
           }
         }
       }
@@ -3352,6 +3436,21 @@
           if (wpNum === 4 && ectx.dominateMaxReached) delete rec.blut;
         }
       }
+
+      // Score-driven adaptation for WP 2-4
+      const mom = getScoreMomentumContext(wpKey);
+      if (wpNum >= 2 && mom.enemyTracked) {
+        if (mom.status === "trailing_critical") {
+          // Catch-up mode: maximize lethal swing & marker clearing
+          rec.blut = true;
+          if (state.roster.some(s => s.mark === "TZEENTCH") && (!ectx || ectx.enemyAlive >= 3)) rec.schicksal = true;
+        } else if (mom.status === "leading_safe") {
+          // Lockdown mode: protect Marines & deny enemy Kill/Crit catch-up
+          rec.unverr = true;
+          rec.schnell = true;
+          if (wpNum === 4 && (!ectx || ectx.tier === "crippled" || state.oppMode === "turtle")) delete rec.blut;
+        }
+      }
       return rec;
     }
 
@@ -3542,6 +3641,24 @@
           add(5, "0 BP verfügbar (kein Reroll) — RW 2+ stabilisiert Saves");
         }
 
+        // 5. Live Score-Momentum Adaptation (Du vs. Gegner)
+        const mom = getScoreMomentumContext(wpKey);
+        if (wpNum >= 2 && mom.enemyTracked) {
+          if (mom.status === "leading_safe" && (canDoMissions || lv.lp < maxW)) {
+            if (["ikonentraeger", "marterkralle", "krieger"].includes(s.type) || lv.domTokens > 0 || rs.envoy === s.slotId) {
+              add(14, `Vorsprung (+${mom.baseDiff} SP): Schützt Marker-/SP-Halter im Lockdown`);
+            } else if (lv.lp < maxW) {
+              add(10, `Vorsprung (+${mom.baseDiff} SP): Verweigert Gegner Kill-Op-Aufholpunkte`);
+            }
+          } else if (mom.status === "trailing_critical") {
+            if (mom.focusPillar === "crit" && ["ikonentraeger", "marterkralle", "krieger"].includes(s.type)) {
+              add(16, `Aufholjagd (Crit ${mom.critDiff} SP): Schützt aggressiven Marker-Dreher`);
+            } else if ((mom.focusPillar === "kill" || mom.focusPillar === "tac" || mom.focusPillar === "deny") && ["auserkorener", "champion", "gesalbter", "schuetze", "schlaechter"].includes(s.type)) {
+              add(14, `Aufholjagd (${mom.baseDiff} SP): Schützt offensiven Schlüssel-Finisher`);
+            }
+          }
+        }
+
         // Keep top 3 positive reasons (plus any major negative warning if relevant)
         const topReasons = reasons
           .filter(r => r.pts > 0)
@@ -3645,14 +3762,18 @@
       const mine = computeKillGradeFor(enemyStart, kills, state.missionPack);
       const enemy = computeKillGradeFor(myStart, myDead, state.missionPack);
       const leadBonus = mine.grade > enemy.grade ? 1 : 0;
+      const enemyLeadBonus = enemy.grade > mine.grade ? 1 : 0;
       const sp = Math.min(6, mine.grade + leadBonus);
+      const enemySp = Math.min(6, enemy.grade + enemyLeadBonus);
       const isTabled = Math.max(0, enemyStart - kills) === 0;
       const enemyTabledMe = myDead >= myStart;
       const res = {
         myKillGrade: mine.grade,
         enemyKillGrade: enemy.grade,
         leadBonus,
+        enemyLeadBonus,
         sp,
+        enemySp,
         kills,
         enemyStart,
         myDead,
@@ -3685,11 +3806,24 @@
       if (_rc && _rc.scoreBreakdown) return _rc.scoreBreakdown;
       const wpKeys = ["wp1", "wp2", "wp3", "wp4"];
       const critByWp = {};
+      const enemyCritByWp = {};
+      const enemyTacByWp = {};
       let critSum = 0;
+      let enemyCritSum = 0;
+      let enemyTacSum = 0;
       wpKeys.forEach(k => {
-        const v = Math.max(0, Number(state[k] && state[k].critSp) || 0);
+        const cap = getCritOpWpCap(state.critOp, k);
+        const v = Math.min(cap, Math.max(0, Number(state[k] && state[k].critSp) || 0));
         critByWp[k] = v;
         critSum += v;
+
+        const ec = Math.min(cap, Math.max(0, Number(state[k] && state[k].enemyCritSp) || 0));
+        enemyCritByWp[k] = ec;
+        enemyCritSum += ec;
+
+        const et = Math.max(0, Number(state[k] && state[k].enemyTacSp) || 0);
+        enemyTacByWp[k] = et;
+        enemyTacSum += et;
       });
       if (state.critOp === "sequence_code") {
         const straight = computeLongestStraight(state.tacTrack && state.tacTrack.codesCollected);
@@ -3699,12 +3833,127 @@
       const killOp = computeKillOpScore();
       const killSp = killOp.sp;
       const tacSp = Math.max(0, Math.min(6, Number(state.sp) || 0));
+      const myBaseSp = critSp + killSp + tacSp;
       const primaryPillar = ["crit", "kill", "tac"].includes(state.primaryOp) ? state.primaryOp : "tac";
       const primaryBase = primaryPillar === "crit" ? critSp : primaryPillar === "kill" ? killSp : tacSp;
       const primaryBonus = Math.min(3, Math.ceil(primaryBase / 2));
-      const totalSp = critSp + killSp + tacSp + primaryBonus;
-      const res = { critSp, critByWp, killSp, killOp, tacSp, primaryPillar, primaryBase, primaryBonus, totalSp };
+      const totalSp = myBaseSp + primaryBonus;
+
+      const enemyCritSp = Math.min(6, enemyCritSum);
+      const enemyKillSp = killOp.enemySp;
+      const enemyTacSp = Math.min(6, enemyTacSum);
+      const enemyBaseSp = enemyCritSp + enemyKillSp + enemyTacSp;
+      const enemyPrimaryPillar = ["crit", "kill", "tac"].includes(state.enemyPrimaryOp) ? state.enemyPrimaryOp : null;
+      const enemyPrimaryBase = enemyPrimaryPillar === "crit"
+        ? enemyCritSp
+        : enemyPrimaryPillar === "kill"
+        ? enemyKillSp
+        : enemyPrimaryPillar === "tac"
+        ? enemyTacSp
+        : Math.max(enemyCritSp, enemyKillSp, enemyTacSp);
+      const enemyPrimaryBonus = Math.min(3, Math.ceil(enemyPrimaryBase / 2));
+      const enemyEstTotal = enemyBaseSp + enemyPrimaryBonus;
+      const enemyTracked = enemyCritSp > 0 || enemyTacSp > 0 || enemyKillSp > 0;
+
+      const baseDiff = myBaseSp - enemyBaseSp;
+      const critDiff = critSp - enemyCritSp;
+      const killDiff = killSp - enemyKillSp;
+      const tacDiff = tacSp - enemyTacSp;
+
+      const res = {
+        critSp, critByWp, killSp, killOp, tacSp, myBaseSp,
+        primaryPillar, primaryBase, primaryBonus, totalSp,
+        enemyCritSp, enemyCritByWp, enemyKillSp, enemyTacSp, enemyTacByWp,
+        enemyBaseSp, enemyPrimaryPillar, enemyPrimaryBonus, enemyEstTotal, enemyTracked,
+        baseDiff, critDiff, killDiff, tacDiff
+      };
       if (_rc) _rc.scoreBreakdown = res;
+      return res;
+    }
+
+    function getScoreMomentumContext(wpKey) {
+      if (_rc && _rc.momentum && _rc.momentum[wpKey]) return _rc.momentum[wpKey];
+      const wpNum = wpKey && /^wp[1-4]$/.test(wpKey) ? Number(wpKey.slice(2)) : 4;
+      const sb = computeScoreBreakdown();
+      const ko = sb.killOp;
+      const { baseDiff, critDiff, killDiff, tacDiff, enemyTracked } = sb;
+
+      // Determine strategic score state (strictly neutral before any opponent scoring or when 0-0 in WP 1)
+      let status = "neutral";
+      let badge = "Ausgeglichen";
+      let tone = "primary";
+      const hasScoreDelta = enemyTracked || sb.myBaseSp > 0;
+
+      if (hasScoreDelta && (wpNum >= 2 || enemyTracked)) {
+        if (baseDiff <= -3 || (wpNum === 4 && baseDiff <= -1) || (wpNum === 3 && baseDiff <= -2)) {
+          status = "trailing_critical";
+          badge = `AUFHOLJAGD (${baseDiff} SP)`;
+          tone = "error";
+        } else if (baseDiff <= -1) {
+          status = "trailing";
+          badge = `Rückstand (${baseDiff} SP)`;
+          tone = "warning";
+        } else if ((wpNum >= 3 && baseDiff >= 3) || (wpNum === 4 && baseDiff >= 2)) {
+          status = "leading_safe";
+          badge = `Vorsprung (+${baseDiff} SP)`;
+          tone = "success";
+        } else if (baseDiff >= 1) {
+          status = "leading";
+          badge = `Knapp vorn (+${baseDiff} SP)`;
+          tone = "success";
+        } else if (enemyTracked) {
+          status = "tied";
+          badge = "Gleichstand (0 SP)";
+          tone = "warning";
+        }
+      }
+
+      // Identify the single highest-leverage pillar to focus on
+      let focusPillar = "balanced";
+      const levers = [];
+      if (critDiff < 0 && sb.critSp < 6) {
+        levers.push({ p: "crit", weight: Math.abs(critDiff) * 2 + (sb.primaryPillar === "crit" ? 2 : 0), txt: `Crit Op (${sb.critSp}:${sb.enemyCritSp}) über Marker-Kontrolle/APG 4 drehen` });
+      }
+      if (tacDiff < 0 && sb.tacSp < 6) {
+        levers.push({ p: "tac", weight: Math.abs(tacDiff) * 2 + (sb.primaryPillar === "tac" ? 2 : 0), txt: `eigene Tac Op (${sb.tacSp}:${sb.enemyTacSp}) durchziehen & gegnerische Tac-Op-Punkter stören` });
+      } else if (sb.enemyTacSp >= 2 && sb.enemyTacSp > sb.tacSp) {
+        levers.push({ p: "deny", weight: 3, txt: `Gegner-Tac-Op (${sb.enemyTacSp}/6) aktiv stören` });
+      }
+      if (!ko.isTabled && killDiff <= 0 && ko.killsToNextGrade <= 2) {
+        levers.push({ p: "kill", weight: (ko.killsToNextGrade === 1 ? 5 : 3) + (ko.enemyLeadBonus > 0 ? 3 : 0), txt: `Kill-Op-Swing (+${ko.killsToNextGrade} Kill → Stufe ${ko.nextGrade}${ko.enemyLeadBonus > 0 ? ", bricht Gegner-Führungsbonus!" : ""})` });
+      }
+      levers.sort((a, b) => b.weight - a.weight);
+      if (levers.length > 0) focusPillar = levers[0].p;
+
+      // Build concrete, next-WP-aware tactical guidance
+      const nextWpLabel = wpNum < 4 ? `WP ${wpNum + 1}` : "Endwertung";
+      let plan = "";
+      if (status === "trailing_critical") {
+        const topAction = levers.length > 0 ? levers.slice(0, 2).map(l => l.txt).join(" + ") : "maximalen Druck auf Marker & Schlüssel-Kills aufbauen";
+        plan = `Rückstand ${sb.myBaseSp}:${sb.enemyBaseSp} Base-SP (Crit ${sb.critSp}:${sb.enemyCritSp} • Kill ${sb.killSp}:${sb.enemyKillSp} • Tac ${sb.tacSp}:${sb.enemyTacSp}): Für ${nextWpLabel} offensiv schalten — ${topAction}!`;
+      } else if (status === "trailing") {
+        const topAction = levers.length > 0 ? levers[0].txt : "Marker & Tac Op sauber priorisieren";
+        plan = `Knapp hinten (${sb.myBaseSp}:${sb.enemyBaseSp} Base-SP): Kontrollierter Druck für ${nextWpLabel} — Fokus auf ${topAction}, ohne Marines wegzuwerfen.`;
+      } else if (status === "leading_safe") {
+        const threat = sb.enemyCritSp >= sb.enemyTacSp && sb.enemyCritSp > 0
+          ? `Gegner-Crit-Op (${sb.enemyCritSp}/6) über Marker-Blockaden ersticken`
+          : sb.enemyTacSp >= 2
+          ? `Gegner-Tac-Op (${sb.enemyTacSp}/6) defensiv zustellen`
+          : `eigene Verluste verhindern (Gegner-Kill-Op bei ${sb.enemyKillSp}/6 halten)`;
+        plan = `Klare Führung (${sb.myBaseSp}:${sb.enemyBaseSp} Base-SP): Für ${nextWpLabel} Lockdown spielen! Keine Risiko-Trades — Defensiv bleiben, ${threat} & Vorsprung sicher nach Hause bringen.`;
+      } else if (status === "leading") {
+        plan = `Knapp vorn (${sb.myBaseSp}:${sb.enemyBaseSp} Base-SP): Vorsprung in ${nextWpLabel} absichern — eigene Crit-/Tac-Op-Schwellen fertig spielen${sb.enemyTacSp >= 2 ? ` & feindliche Tac Op (${sb.enemyTacSp}/6) nicht frei laufen lassen` : ""}.`;
+      } else if (status === "tied") {
+        plan = `Kopf-an-Kopf (${sb.myBaseSp}:${sb.enemyBaseSp} Base-SP): Jeder einzelne SP entscheidet in ${nextWpLabel}! ${levers.length > 0 ? `Größter Hebel: ${levers[0].txt}.` : "Crit-Mehrheit & Kill-Op-Führungsbonus sichern!"}`;
+      }
+
+      const scoreLine = `Du ${sb.myBaseSp} vs. Gegner ${sb.enemyBaseSp} Base-SP (C ${sb.critSp}:${sb.enemyCritSp} • K ${sb.killSp}:${sb.enemyKillSp} • T ${sb.tacSp}:${sb.enemyTacSp})`;
+      const res = {
+        status, badge, tone, focusPillar, plan, scoreLine,
+        baseDiff, critDiff, killDiff, tacDiff,
+        myBaseSp: sb.myBaseSp, enemyBaseSp: sb.enemyBaseSp, enemyTracked
+      };
+      if (_rc && _rc.momentum) _rc.momentum[wpKey] = res;
       return res;
     }
 
@@ -3831,9 +4080,11 @@
       const sb = computeScoreBreakdown();
       const ko = sb.killOp;
       const crit = CRIT_OPS[state.critOp] || CRIT_OPS.secure;
-      const tacProg = getTacOpProgress(wpKey);
+      const wpCritCap = getCritOpWpCap(state.critOp, wpKey);
+      const tacProg = Object.assign({}, getTacOpProgress(wpKey));
+      const mom = getScoreMomentumContext(wpKey);
 
-      // 1. Dynamic Tactic Focus based on own alive + enemy alive + WP
+      // 1. Dynamic Tactic Focus based on own alive + enemy alive + live score momentum + WP
       let tacticBadge = "Ausgeglichen";
       let tacticTone = "primary";
       let tacticText = "";
@@ -3845,31 +4096,44 @@
         tacticBadge = `ALARM: Nur ${ectx.myAlive}/6 Marines`;
         tacticTone = "error";
         tacticText = `Du hast bereits ${6 - ectx.myAlive} Marines verloren! Keine Risiko-Trades mehr — Defensiv bleiben, Überlebende heilen (${state.roster.some(s => s.type === "akolyth" && !getSlotLive(s.slotId).dead) ? "Akolyth 6\"" : "RW 2+"}), gegnerische Kill-Op-Stufe ${ko.enemyKillGrade + 1} verhindern & rein auf Missionspunkte spielen!`;
+        if (mom.plan) tacticText += ` ${mom.plan}`;
       } else if (wpNum === 1) {
         tacticBadge = "WP 1 • Aufmarsch";
         tacticTone = "primary";
         tacticText = `0 Verluste zulassen! ${state.roster.some(s => s.type === "ikonentraeger" && !getSlotLive(s.slotId).dead) ? "Ikonenträger sicher an M1 (für +1 BP in WP 2 Schritt B), " : ""}alle 6 Defensiv in Deckung, Primäreinsatz geheim festlegen & BP für WP 2 sparen.`;
+      } else if (mom.status === "trailing_critical") {
+        tacticBadge = `WP ${wpNum} • ${mom.badge}`;
+        tacticTone = "error";
+        tacticText = mom.plan;
+      } else if (mom.status === "leading_safe") {
+        tacticBadge = `WP ${wpNum} • ${mom.badge}`;
+        tacticTone = "success";
+        tacticText = mom.plan;
       } else if (ectx.tier === "crippled") {
         tacticBadge = `Überzahl (${ectx.myAlive} vs ${ectx.enemyAlive})`;
         tacticTone = "success";
         tacticText = `Gegner kritisch dezimiert (${ectx.enemyAlive} aktiv)! Du ziehst zuletzt & kontrollierst das Feld — spare BP, sichere Crit-/Tac-Op-Maximum und nimm nur sichere Finish-Kills.`;
+        if (mom.plan) tacticText += ` ${mom.plan}`;
       } else if (wpNum === 4) {
-        tacticBadge = "WP 4 • FINALE";
-        tacticTone = "warning";
-        tacticText = `Letzter Wendepunkt! Alle restlichen BP & Granaten ausgeben, fehlende Crit-/Kill-/Tac-Op-Schwellen jetzt abarbeiten & mit APG-Tricks (Ikone 4 APG, Blendgranate −1 APG) Marker drehen.`;
+        tacticBadge = mom.enemyTracked ? `WP 4 • ${mom.badge}` : "WP 4 • FINALE";
+        tacticTone = mom.enemyTracked ? mom.tone : "warning";
+        tacticText = `Letzter Wendepunkt! Alle restlichen BP & Granaten ausgeben, fehlende Crit-/Kill-/Tac-Op-Schwellen jetzt abarbeiten & mit APG-Tricks (Ikone 4 APG, Blendgranate −1 APG) Marker drehen.${mom.plan ? " " + mom.plan : ""}`;
       } else {
-        tacticBadge = state.oppMode === "turtle" ? `WP ${wpNum} • Anti-Mauer` : `WP ${wpNum} • Druck & Kontrolle`;
-        tacticTone = state.oppMode === "turtle" ? "warning" : "primary";
+        tacticBadge = mom.status === "trailing"
+          ? `WP ${wpNum} • ${mom.badge}`
+          : state.oppMode === "turtle" ? `WP ${wpNum} • Anti-Mauer` : `WP ${wpNum} • Druck & Kontrolle`;
+        tacticTone = mom.status === "trailing" ? "warning" : state.oppMode === "turtle" ? "warning" : "primary";
         tacticText = state.oppMode === "turtle"
           ? `Gegner mauert defensiv (${ectx.myAlive} vs ${ectx.enemyAlive}): Rauch-Brücke, Explosiv 2\" & Punkt-Erpressung über Crit/Tac Op statt blindem Charge!`
           : `Stand ${ectx.myAlive} Marines vs. ${ectx.enemyAlive} Feinde: Nur 2-für-1-Trades eingehen! ${ectx.expectedCounteracts > 0 ? `Bis zu ${ectx.expectedCounteracts} Gratis-Gegenm. (auch Defensiv!) einplanen.` : "0 Gratis-Gegenm. sicher — 1-AP-Missionsaktionen direkt im Zug ausführen!"}`;
+        if (mom.plan) tacticText += ` ${mom.plan}`;
       }
 
-      // 2. Crit Op Focus
+      // 2. Crit Op Focus (with mission-specific WP cap & opponent Crit comparison)
       let critUrgent = false;
       let critText = "";
       if (wpNum === 1) {
-        critText = `WP 1 noch keine Crit-Aktion (ab WP ${crit.wpMin}) — stelle Ikonenträger/Marterkralle so auf, dass M1 & M2 ab WP 2 direkt gesichert sind.`;
+        critText = `WP 1: 0 SP möglich (Wertung ab WP ${crit.wpMin}) — stelle Ikonenträger/Marterkralle so auf, dass M1 & M2 ab WP 2 direkt gesichert sind.`;
       } else {
         const specialWarn =
           (state.critOp === "data" && wpNum === 4) ? "⚠ WP 4 PFLICHT: „Daten senden (1 AP)“ auf gesammelten Markern NICHT vergessen! " :
@@ -3878,18 +4142,29 @@
           (state.critOp === "key_extraction" && !state.tacTrack.keyExtracted) ? "⚠ „Schlüssel entfernen (1 AP)“ am Feindmarker noch offen! " :
           (state.critOp === "sequence_code") ? `Codesequenz bisher: [${(state.tacTrack.codesCollected || []).join(", ") || "leer"}] → Straße = ${computeLongestStraight(state.tacTrack.codesCollected)} SP. ` :
           "";
-        critUrgent = (wpNum >= 2 && (rs.critSp || 0) === 0 && sb.critSp < 6) || !!specialWarn;
-        critText = `${specialWarn}${crit.name} (${sb.critSp}/6 SP, WP ${wpNum}: ${rs.critSp || 0} SP) — ${crit.action}.`;
+        const oppCritHint = sb.enemyCritSp > 0
+          ? (sb.critDiff < 0
+            ? ` ⚠ Gegner führt in Crit Op (${sb.critSp}:${sb.enemyCritSp}) — Marker-Kontrolle priorisieren!`
+            : ` (Gegner: ${sb.enemyCritSp}/6 SP)`)
+          : "";
+        critUrgent = (wpNum >= 2 && wpCritCap > 0 && (rs.critSp || 0) === 0 && sb.critSp < 6) || !!specialWarn || (wpNum >= 2 && sb.critDiff < 0 && sb.critSp < 6);
+        critText = `${specialWarn}${crit.name} (${sb.critSp}/6 SP, WP ${wpNum}: ${rs.critSp || 0}/${wpCritCap} SP) — ${crit.action}.${oppCritHint}`;
       }
 
-      // 3. Kill Op Focus
+      // 3. Tac Op Focus (reflect opponent Tac Op lead)
+      if (wpNum >= 2 && sb.enemyTacSp > 0 && sb.tacDiff < 0) {
+        tacProg.reminder += ` ⚠ Gegner führt in Tac Op (${sb.enemyTacSp}:${sb.tacSp}) — eigene Tac Op durchziehen & feindliche Punkter stören!`;
+        if (sb.tacDiff <= -2 || wpNum >= 3) tacProg.urgent = true;
+      }
+
+      // 4. Kill Op Focus
       const killText = ko.isTabled
         ? `★ GEGNER GETABLET! Kill-Stufe 5/5 → ${ko.sp}/6 SP (Führungsbonus: +${ko.leadBonus}).`
         : ko.nextGrade
-        ? `Stufe ${ko.myKillGrade}/5 (${ko.sp}/6 SP, Gegner-Stufe ${ko.enemyKillGrade}/5) — noch ${ko.killsToNextGrade} Kill(s) bis Stufe ${ko.nextGrade} (+1 SP)!${ko.enemyKillsToNextGrade === 1 ? " ⚠ 1 eigener Tod gibt Gegner +1 Kill-SP!" : ""}`
-        : `Maximum erreicht: Kill-Stufe 5/5 → ${ko.sp}/6 SP (Gegner: ${ko.enemyKillGrade}/5).`;
+        ? `Stufe ${ko.myKillGrade}/5 (${ko.sp}/6 SP vs. Gegner ${ko.enemySp}/6 SP, Stufe ${ko.enemyKillGrade}/5) — noch ${ko.killsToNextGrade} Kill(s) bis Stufe ${ko.nextGrade} (+1 SP${ko.enemyLeadBonus > 0 ? " & bricht Führungsbonus!" : ""})!${ko.enemyKillsToNextGrade === 1 ? " ⚠ 1 eigener Tod gibt Gegner +1 Kill-SP!" : ""}`
+        : `Maximum erreicht: Kill-Stufe 5/5 → ${ko.sp}/6 SP (Gegner: ${ko.enemySp}/6 SP).`;
 
-      // 4. BP Focus
+      // 5. BP Focus
       const bpText = state.bp === 0
         ? "⛔ 0 BP! Alle Strategielisten, Gefechtslisten & Befehlswiederholungen sind GESPERRT. Vorsicht bei Plasma-Überladung („Heiß“)!"
         : state.bp === 1
@@ -3899,10 +4174,11 @@
       return {
         tacticBadge, tacticTone, tacticText,
         critText, critUrgent,
-        killText, killUrgent: !ko.isTabled && ko.killsToNextGrade === 1,
+        killText, killUrgent: !ko.isTabled && (ko.killsToNextGrade === 1 || (mom.status === "trailing_critical" && mom.focusPillar === "kill")),
         tacProg,
         bpText, bpLow: state.bp === 0,
-        primaryPillar: sb.primaryPillar
+        primaryPillar: sb.primaryPillar,
+        momentum: mom
       };
     }
 
@@ -5424,12 +5700,18 @@
         if (ectx.enemyAlive === 0) {
           initStarGive = false;
           initRecText = "★ Empfehlung: Initiative behalten (Gegner getablet — frei auf Marker ziehen!)";
+        } else if (wpNum >= 3 && briefing.momentum && briefing.momentum.status === "trailing_critical") {
+          initStarGive = false;
+          initRecText = `★ Empfehlung: Initiative behalten (Aufholjagd ${briefing.momentum.baseDiff} SP — Erstschlag für Marker-Flip / Schlüssel-Kill!)`;
         } else if (ectx.actDiff >= 2) {
           initStarGive = true;
           initRecText = `★ Empfehlung: Abgeben (+2 BP & bis zu ${ectx.expectedCounteracts} Gratis-Gegenm.!)`;
         } else if (ectx.enemyAlive <= ectx.myAlive && (wpNum >= 3 || ectx.kills >= 2)) {
           initStarGive = false;
           initRecText = "★ Empfehlung: Initiative behalten (Erstschlag — du ziehst am Rundenende trotzdem zuletzt!)";
+        } else if (wpNum >= 3 && briefing.momentum && briefing.momentum.status === "leading_safe") {
+          initStarGive = true;
+          initRecText = `★ Empfehlung: Abgeben (Vorsprung +${briefing.momentum.baseDiff} SP — +2 BP & defensiv auf Gegner reagieren!)`;
         }
       }
 
@@ -6134,164 +6416,246 @@
           return `${bannerHtml}<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cardsHtml}</div>`;
         })()}
 
-        <!-- 3-Pillar Round-End Scoring Box (Crit Op + Kill Op + Tac Op) -->
-        <div class="p-3.5 rounded-xl border border-[var(--success)] bg-[var(--content)] space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold text-[var(--success)]">
-              Rundenende-Wertung (${wpKey.toUpperCase()} • ${esc(pk.short)} • Gesamt live: ${sb.totalSp} / 21 SP)
-            </div>
-            <span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-bold mono-num text-[var(--foreground)]">
-              Kill Op: ${sb.killSp}/6 SP (Stufe ${sb.killOp.myKillGrade}/5${sb.killOp.isTabled ? " • GETABLET!" : ""})
-            </span>
-          </div>
+        <!-- 3-Pillar Round-End Scoring Box (Crit Op + Kill Op + Tac Op, Du vs. Gegner) -->
+        ${(() => {
+          const wpCritCap = getCritOpWpCap(state.critOp, wpKey);
+          const myOtherCrit = ["wp1", "wp2", "wp3", "wp4"].filter(k => k !== wpKey).reduce((a, k) => a + (sb.critByWp[k] || 0), 0);
+          const myWpCritMax = Math.min(wpCritCap, Math.max(0, 6 - myOtherCrit));
+          const myCurCrit = sb.critByWp[wpKey] || 0;
 
-          <!-- Crit Op Scoring Row -->
-          <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="font-bold text-[var(--foreground)]">
-                Crit Op: ${esc(crit.name)} ${sb.primaryPillar === "crit" ? `<span class="text-[var(--warning)]">★ PRIMÄR</span>` : ""}
+          const oppOtherCrit = ["wp1", "wp2", "wp3", "wp4"].filter(k => k !== wpKey).reduce((a, k) => a + (sb.enemyCritByWp[k] || 0), 0);
+          const oppWpCritMax = Math.min(wpCritCap, Math.max(0, 6 - oppOtherCrit));
+          const oppCurCrit = sb.enemyCritByWp[wpKey] || 0;
+
+          const oppOtherTac = ["wp1", "wp2", "wp3", "wp4"].filter(k => k !== wpKey).reduce((a, k) => a + (sb.enemyTacByWp[k] || 0), 0);
+          const oppWpTacMax = Math.max(0, 6 - oppOtherTac);
+          const oppCurTac = sb.enemyTacByWp[wpKey] || 0;
+
+          const critCapLabel = wpCritCap === 0
+            ? (state.critOp === "sequence_code" ? "Wertung erst WP 4" : `erst ab WP ${crit.wpMin} (0 SP)`)
+            : `max. ${wpCritCap} SP in ${wpKey.toUpperCase()}`;
+
+          const mom = briefing.momentum;
+          const momCls = mom.tone === "error"
+            ? "border-[var(--error)] text-[var(--error)]"
+            : mom.tone === "success"
+            ? "border-[var(--success)] text-[var(--success)]"
+            : mom.tone === "warning"
+            ? "border-[var(--warning)] text-[var(--warning)]"
+            : "border-[var(--primary)] text-[var(--primary)]";
+
+          return `
+            <div class="p-3.5 rounded-xl border border-[var(--success)] bg-[var(--content)] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-[var(--success)]">
+                  Rundenende-Wertung (${wpKey.toUpperCase()} • ${esc(pk.short)} • Gesamt live: ${sb.totalSp} / 21 SP${sb.enemyTracked ? ` • Gegner: ~${sb.enemyEstTotal} SP` : ""})
+                </div>
+                <span class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-bold mono-num text-[var(--foreground)]">
+                  Kill Op: Du ${sb.killSp}/6 vs. Gegner ${sb.enemyKillSp}/6${sb.killOp.isTabled ? " • GETABLET!" : ""}
+                </span>
               </div>
-              <div class="text-[var(--muted-foreground)]">${esc(crit.action)} • Gesamt: <strong class="text-[var(--foreground)] mono-num">${sb.critSp}/6 SP</strong></div>
-              ${state.critOp === "sequence_code" ? `
-                <div class="flex flex-wrap items-center gap-1 pt-1">
-                  <span class="text-[var(--muted-foreground)] mr-1">Gesammelte Zahlen:</span>
-                  ${[1, 2, 3, 4, 5, 6].map(n => {
-                    const hasN = (tt.codesCollected || []).includes(n);
-                    return `<button type="button" data-code-num="${n}" class="w-7 h-7 rounded border font-bold mono-num cursor-pointer ${hasN ? "border-[var(--success)] bg-[var(--success)] text-[var(--background)]" : "border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]"}">${n}</button>`;
-                  }).join("")}
-                  <span class="ml-1 font-bold text-[var(--primary)]">Straße: ${computeLongestStraight(tt.codesCollected)} SP</span>
+
+              <!-- Crit Op Scoring Row (Mission-Capped: Du vs. Gegner) -->
+              <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-[var(--foreground)]">
+                      Crit Op: ${esc(crit.name)} ${sb.primaryPillar === "crit" ? `<span class="text-[var(--warning)]">★ PRIMÄR</span>` : ""}
+                    </div>
+                    <div class="text-[var(--muted-foreground)]">${esc(crit.action)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded border ${wpCritCap === 0 ? "border-[var(--border)] text-[var(--muted-foreground)]" : "border-[var(--primary)] text-[var(--primary)]"} bg-[var(--content)] font-semibold mono-num shrink-0">
+                    Limit: ${esc(critCapLabel)}
+                  </span>
                 </div>
-              ` : state.critOp === "key_extraction" ? `
-                <div class="pt-1">
-                  <button type="button" data-tactrack="keyExtracted" class="px-2 py-0.5 rounded border font-semibold cursor-pointer ${tt.keyExtracted ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)] text-[var(--foreground)]"}">
-                    ${tt.keyExtracted ? "✓ Schlüssel entfernt (1 AP)" : "Schlüssel entfernen abhaken (1 AP)"}
-                  </button>
+
+                ${state.critOp === "sequence_code" ? `
+                  <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                    <span class="text-[var(--muted-foreground)] mr-1">Gesammelte Zahlen:</span>
+                    ${[1, 2, 3, 4, 5, 6].map(n => {
+                      const hasN = (tt.codesCollected || []).includes(n);
+                      return `<button type="button" data-code-num="${n}" class="w-7 h-7 rounded border font-bold mono-num cursor-pointer ${hasN ? "border-[var(--success)] bg-[var(--success)] text-[var(--background)]" : "border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]"}">${n}</button>`;
+                    }).join("")}
+                    <span class="ml-1 font-bold text-[var(--primary)]">Straße: ${computeLongestStraight(tt.codesCollected)} SP</span>
+                  </div>
+                ` : state.critOp === "key_extraction" ? `
+                  <div class="pt-0.5">
+                    <button type="button" data-tactrack="keyExtracted" class="px-2 py-0.5 rounded border font-semibold cursor-pointer ${tt.keyExtracted ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)] text-[var(--foreground)]"}">
+                      ${tt.keyExtracted ? "✓ Schlüssel entfernt (1 AP)" : "Schlüssel entfernen abhaken (1 AP)"}
+                    </button>
+                  </div>
+                ` : state.critOp === "unlock_archeotech" ? `
+                  <div class="pt-0.5">
+                    <button type="button" data-tactrack="archeotechMoved" class="px-2 py-0.5 rounded border font-semibold cursor-pointer ${tt.archeotechMoved ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)] text-[var(--foreground)]"}">
+                      ${tt.archeotechMoved ? "✓ Code eingegeben (1 AP)" : "Code eingeben abhaken (1 AP)"}
+                    </button>
+                  </div>
+                ` : ""}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                  <div class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2">
+                    <div>
+                      <span class="font-bold text-[var(--foreground)]">Du</span>
+                      <span class="text-[var(--muted-foreground)] mono-num ml-1">(Gesamt ${sb.critSp}/6)</span>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-crit-sp="-1" ${myCurCrit <= 0 ? "disabled" : ""}
+                        class="w-7 h-7 rounded border border-[var(--border)] bg-[var(--card)] font-bold ${myCurCrit <= 0 ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">−</button>
+                      <span class="font-bold mono-num px-1 min-w-[3.4rem] text-center">${myCurCrit}/${myWpCritMax} SP</span>
+                      <button type="button" data-crit-sp="1" ${myCurCrit >= myWpCritMax ? "disabled" : ""}
+                        class="w-7 h-7 rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-bold ${myCurCrit >= myWpCritMax ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">+</button>
+                    </div>
+                  </div>
+                  <div class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2">
+                    <div>
+                      <span class="font-bold text-[var(--error)]">Gegner</span>
+                      <span class="text-[var(--muted-foreground)] mono-num ml-1">(Gesamt ${sb.enemyCritSp}/6)</span>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-enemy-crit-sp="-1" ${oppCurCrit <= 0 ? "disabled" : ""}
+                        class="w-7 h-7 rounded border border-[var(--border)] bg-[var(--card)] font-bold ${oppCurCrit <= 0 ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">−</button>
+                      <span class="font-bold mono-num px-1 min-w-[3.4rem] text-center">${oppCurCrit}/${oppWpCritMax} SP</span>
+                      <button type="button" data-enemy-crit-sp="1" ${oppCurCrit >= oppWpCritMax ? "disabled" : ""}
+                        class="w-7 h-7 rounded border border-[var(--error)] text-[var(--error)] bg-[var(--card)] font-bold ${oppCurCrit >= oppWpCritMax ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">+</button>
+                    </div>
+                  </div>
                 </div>
-              ` : state.critOp === "unlock_archeotech" ? `
-                <div class="pt-1">
-                  <button type="button" data-tactrack="archeotechMoved" class="px-2 py-0.5 rounded border font-semibold cursor-pointer ${tt.archeotechMoved ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)] text-[var(--foreground)]"}">
-                    ${tt.archeotechMoved ? "✓ Code eingegeben (1 AP)" : "Code eingeben abhaken (1 AP)"}
-                  </button>
+              </div>
+
+              <!-- Pack-Aware Tac Op Scoring Row (Du + Gegner) -->
+              <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-bold text-[var(--foreground)]">
+                    Tac Op: ${esc(TACOPS[state.tacOp].name)} ${sb.primaryPillar === "tac" ? `<span class="text-[var(--warning)]">★ PRIMÄR</span>` : ""}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${wpNum >= 2 && !["blutriten_26", "trophaeen_26"].includes(state.tacOp) ? `
+                      <span class="px-1.5 py-0.5 rounded border ${(rs.tacSp || 0) > 0 ? "border-[var(--success)] text-[var(--success)] font-bold" : "border-[var(--border)] text-[var(--muted-foreground)]"} mono-num">
+                        ${wpKey.toUpperCase()}: +${rs.tacSp || 0} SP
+                      </span>
+                    ` : ""}
+                    <span class="font-bold mono-num text-[var(--primary)]">Du: ${sb.tacSp}/6</span>
+                    <span class="font-bold mono-num text-[var(--error)]">• Gegner: ${sb.enemyTacSp}/6</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${(() => {
+                    const tacMaxed = state.sp >= 6;
+                    const disAttr = tacMaxed ? "disabled" : "";
+                    const disCls = tacMaxed ? "opacity-45 cursor-not-allowed" : "cursor-pointer";
+                    const undoBtn = (wpNum >= 2 && state.sp > 0 && !["blutriten_26", "trophaeen_26"].includes(state.tacOp))
+                      ? `<button type="button" data-add-sp="-1" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] font-bold cursor-pointer hover:text-[var(--foreground)]" title="Letzten Tac-Op-SP korrigieren">−1 SP</button>`
+                      : "";
+                    if (state.tacOp === "blutriten_26") {
+                      return `
+                        <div class="inline-flex items-center gap-1 border border-[var(--border)] rounded px-2 py-1 bg-[var(--content)]">
+                          <span>Blutig: <strong>${tt.blooded}/3</strong></span>
+                          <button type="button" data-tactrack="blooded" data-delta="-1" class="w-6 h-6 rounded border border-[var(--border)] font-bold cursor-pointer">−</button>
+                          <button type="button" data-tactrack="blooded" data-delta="1" class="w-6 h-6 rounded border border-[var(--warning)] text-[var(--warning)] font-bold cursor-pointer">+</button>
+                        </div>
+                        <div class="inline-flex items-center gap-1 border border-[var(--border)] rounded px-2 py-1 bg-[var(--content)]">
+                          <span>Gesalbt (1 AP): <strong>${tt.anointed}/3</strong></span>
+                          <button type="button" data-tactrack="anointed" data-delta="-1" class="w-6 h-6 rounded border border-[var(--border)] font-bold cursor-pointer">−</button>
+                          <button type="button" data-tactrack="anointed" data-delta="1" class="w-6 h-6 rounded border border-[var(--success)] text-[var(--success)] font-bold cursor-pointer">+</button>
+                        </div>`;
+                    }
+                    if (state.tacOp === "trophaeen_26") {
+                      return `
+                        <div class="inline-flex items-center gap-1.5 border border-[var(--border)] rounded px-2 py-1 bg-[var(--content)]">
+                          <span>Beanspruchte Trophäen: <strong>${tt.trophiesClaimed}/6</strong></span>
+                          <button type="button" data-tactrack="trophiesClaimed" data-delta="-1" class="w-6 h-6 rounded border border-[var(--border)] font-bold cursor-pointer">−</button>
+                          <button type="button" data-tactrack="trophiesClaimed" data-delta="1" ${tt.trophiesClaimed >= 6 ? "disabled" : ""} class="px-2 py-0.5 rounded border border-[var(--success)] text-[var(--success)] font-bold ${tt.trophiesClaimed >= 6 ? "opacity-45 cursor-not-allowed" : "cursor-pointer"}">★ +1 Trophäe (+1 SP)</button>
+                        </div>`;
+                    }
+                    if (state.tacOp === "ritual_26") {
+                      return `
+                        <button type="button" data-tactrack="ritualPlaced" class="px-2 py-1 rounded border font-semibold cursor-pointer ${tt.ritualPlaced ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)]"}">
+                          ${tt.ritualPlaced ? "✓ Ritualmarker liegt" : "Ritualmarker platziert (WP 2)"}
+                        </button>
+                        <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP (kontroll.)</button>
+                        <button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +2 SP (feindfrei)</button>
+                        ${undoBtn}`;
+                    }
+                    if (state.tacOp === "gesandter" && wpNum >= 2) {
+                      return `
+                        ${rs.envoy && !rs.envoyLostLp
+                          ? `<button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +2 SP (0 LP verloren!)</button>`
+                          : `<span class="text-[var(--warning)] font-semibold">${rs.envoy ? "⚠ LP verloren → max. 1 SP" : "Kein Gesandter gewählt"}</span>`}
+                        <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP (LP verl.)</button>
+                        ${undoBtn}`;
+                    }
+                    if (state.tacOp === "dominieren" && wpNum >= 3) {
+                      return `
+                        <span>Überlebende Marken: <strong>${aliveDomTokens}</strong> (bereits ${rs.dominateCashed}/3 ausgezahlt).</span>
+                        ${maxDomNow > 0 && !tacMaxed ? `<button type="button" id="btn-cash-dom" class="px-2.5 py-1 rounded border border-[var(--warning)] text-[var(--warning)] font-bold cursor-pointer">★ +${maxDomNow} SP auszahlen</button>` : ""}
+                        ${undoBtn}`;
+                    }
+                    if (state.tacOp === "saeubern" && wpNum >= 2) {
+                      return `
+                        <button type="button" data-rcheck="sweepDone" class="px-2 py-1 rounded border text-xs font-semibold cursor-pointer ${rs.sweepDone ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)]"}">${rs.sweepDone ? "✓ " : ""}Ziel gefegt (swept)</button>
+                        <button type="button" data-rcheck="clearDone" class="px-2 py-1 rounded border text-xs font-semibold cursor-pointer ${rs.clearDone ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)]"}">${rs.clearDone ? "✓ " : ""}Clear (1 AP)</button>
+                        <button type="button" data-add-sp="${rs.sweepDone && rs.clearDone ? 2 : 1}" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +${rs.sweepDone && rs.clearDone ? 2 : 1} SP buchen</button>
+                        ${undoBtn}`;
+                    }
+                    if (state.tacOp === "aufreiben") {
+                      return `
+                        <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP (Kill ≤6")</button>
+                        <button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--warning)] text-[var(--warning)] font-bold ${disCls}">${opp.wounds >= 12 ? "★ " : ""}+2 SP (12+ LP ≤6")</button>
+                        ${undoBtn}`;
+                    }
+                    if (state.tacOp === "banner" && wpNum >= 2) {
+                      return `
+                        <button type="button" data-rcheck="bannerDone" class="px-2 py-1 rounded border text-xs font-semibold cursor-pointer ${rs.bannerDone ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)]"}">${rs.bannerDone ? "✓ " : ""}Banner platziert (1 AP)</button>
+                        <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP (kontroll.)</button>
+                        <button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +2 SP (feindfrei)</button>
+                        ${undoBtn}`;
+                    }
+                    if (wpNum >= 2) {
+                      return `
+                        <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP buchen</button>
+                        <button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +2 SP buchen</button>
+                        ${undoBtn}`;
+                    }
+                    return `<span class="text-[var(--muted-foreground)]">WP 1: Vorbereitung — eigene Tac-Op-Wertung startet ab WP 2.</span>`;
+                  })()}
+                </div>
+
+                <!-- Opponent Tac Op Input Row -->
+                <div class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="font-bold text-[var(--error)]">Gegner Tac Op</span>
+                    <span class="text-[var(--muted-foreground)] mono-num ml-1">(Gesamt ${sb.enemyTacSp}/6 SP)</span>
+                  </div>
+                  <div class="inline-flex items-center gap-1.5 shrink-0">
+                    <span class="text-[var(--muted-foreground)]">${wpKey.toUpperCase()}:</span>
+                    <button type="button" data-enemy-tac-sp="-1" ${oppCurTac <= 0 ? "disabled" : ""}
+                      class="w-7 h-7 rounded border border-[var(--border)] bg-[var(--card)] font-bold ${oppCurTac <= 0 ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">−</button>
+                    <span class="font-bold mono-num px-1 min-w-[2.8rem] text-center">${oppCurTac} SP</span>
+                    <button type="button" data-enemy-tac-sp="1" ${oppCurTac >= oppWpTacMax ? "disabled" : ""}
+                      class="w-7 h-7 rounded border border-[var(--error)] text-[var(--error)] bg-[var(--card)] font-bold ${oppCurTac >= oppWpTacMax ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">+</button>
+                  </div>
+                </div>
+              </div>
+
+              ${mom.plan ? `
+                <div id="score-momentum-outlook" class="px-3 py-2 rounded-lg border ${momCls} bg-[var(--card)] text-xs leading-snug">
+                  <span class="font-bold">★ Strategie-Anpassung (${esc(mom.badge)}):</span>
+                  <span class="text-[var(--foreground)] ml-1">${esc(mom.plan)}</span>
                 </div>
               ` : ""}
-            </div>
-            <div class="inline-flex items-center gap-1.5 shrink-0">
-              <span class="text-[var(--muted-foreground)]">${wpKey.toUpperCase()}:</span>
-              <button type="button" data-crit-sp="-1" class="w-7 h-7 rounded border border-[var(--border)] bg-[var(--content)] font-bold cursor-pointer">−</button>
-              <span class="font-bold mono-num px-1">${rs.critSp || 0} SP</span>
-              <button type="button" data-crit-sp="1" class="w-7 h-7 rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--content)] font-bold cursor-pointer">+</button>
-            </div>
-          </div>
 
-          <!-- Pack-Aware Tac Op Scoring Row -->
-          <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-2 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-bold text-[var(--foreground)]">
-                Tac Op: ${esc(TACOPS[state.tacOp].name)} ${sb.primaryPillar === "tac" ? `<span class="text-[var(--warning)]">★ PRIMÄR</span>` : ""}
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${wpNum >= 2 && !["blutriten_26", "trophaeen_26"].includes(state.tacOp) ? `
-                  <span class="px-1.5 py-0.5 rounded border ${(rs.tacSp || 0) > 0 ? "border-[var(--success)] text-[var(--success)] font-bold" : "border-[var(--border)] text-[var(--muted-foreground)]"} mono-num">
-                    ${wpKey.toUpperCase()}: +${rs.tacSp || 0} SP
-                  </span>
-                ` : ""}
-                <span class="font-bold mono-num text-[var(--primary)]">${esc(briefing.tacProg.label)} (${sb.tacSp}/6 SP)</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-xs text-[var(--muted-foreground)]">
+                  ${wpNum < 4 ? `Nach Abschluss geht es direkt weiter zu Wendepunkt ${wpNum + 1} (mit angepasster Strategie).` : "Nach WP 4 wird das komplette 21-SP-Endergebnis mit Primäreinsatz ausgewertet!"}
+                </span>
+                <button type="button" data-finish-round="${wpKey}"
+                  class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0 hover:opacity-90">
+                  ${wpNum < 4 ? `✓ WP ${wpNum} abschließen → Weiter zu WP ${wpNum + 1} →` : "✓ WP 4 abschließen → Zur Gesamtauswertung →"}
+                </button>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              ${(() => {
-                const tacMaxed = state.sp >= 6;
-                const disAttr = tacMaxed ? "disabled" : "";
-                const disCls = tacMaxed ? "opacity-45 cursor-not-allowed" : "cursor-pointer";
-                const undoBtn = (wpNum >= 2 && state.sp > 0 && !["blutriten_26", "trophaeen_26"].includes(state.tacOp))
-                  ? `<button type="button" data-add-sp="-1" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] font-bold cursor-pointer hover:text-[var(--foreground)]" title="Letzten Tac-Op-SP korrigieren">−1 SP</button>`
-                  : "";
-                if (state.tacOp === "blutriten_26") {
-                  return `
-                    <div class="inline-flex items-center gap-1 border border-[var(--border)] rounded px-2 py-1 bg-[var(--content)]">
-                      <span>Blutig: <strong>${tt.blooded}/3</strong></span>
-                      <button type="button" data-tactrack="blooded" data-delta="-1" class="w-6 h-6 rounded border border-[var(--border)] font-bold cursor-pointer">−</button>
-                      <button type="button" data-tactrack="blooded" data-delta="1" class="w-6 h-6 rounded border border-[var(--warning)] text-[var(--warning)] font-bold cursor-pointer">+</button>
-                    </div>
-                    <div class="inline-flex items-center gap-1 border border-[var(--border)] rounded px-2 py-1 bg-[var(--content)]">
-                      <span>Gesalbt (1 AP): <strong>${tt.anointed}/3</strong></span>
-                      <button type="button" data-tactrack="anointed" data-delta="-1" class="w-6 h-6 rounded border border-[var(--border)] font-bold cursor-pointer">−</button>
-                      <button type="button" data-tactrack="anointed" data-delta="1" class="w-6 h-6 rounded border border-[var(--success)] text-[var(--success)] font-bold cursor-pointer">+</button>
-                    </div>`;
-                }
-                if (state.tacOp === "trophaeen_26") {
-                  return `
-                    <div class="inline-flex items-center gap-1.5 border border-[var(--border)] rounded px-2 py-1 bg-[var(--content)]">
-                      <span>Beanspruchte Trophäen: <strong>${tt.trophiesClaimed}/6</strong></span>
-                      <button type="button" data-tactrack="trophiesClaimed" data-delta="-1" class="w-6 h-6 rounded border border-[var(--border)] font-bold cursor-pointer">−</button>
-                      <button type="button" data-tactrack="trophiesClaimed" data-delta="1" ${tt.trophiesClaimed >= 6 ? "disabled" : ""} class="px-2 py-0.5 rounded border border-[var(--success)] text-[var(--success)] font-bold ${tt.trophiesClaimed >= 6 ? "opacity-45 cursor-not-allowed" : "cursor-pointer"}">★ +1 Trophäe (+1 SP)</button>
-                    </div>`;
-                }
-                if (state.tacOp === "ritual_26") {
-                  return `
-                    <button type="button" data-tactrack="ritualPlaced" class="px-2 py-1 rounded border font-semibold cursor-pointer ${tt.ritualPlaced ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)]"}">
-                      ${tt.ritualPlaced ? "✓ Ritualmarker liegt" : "Ritualmarker platziert (WP 2)"}
-                    </button>
-                    <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP (kontroll.)</button>
-                    <button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +2 SP (feindfrei)</button>
-                    ${undoBtn}`;
-                }
-                if (state.tacOp === "gesandter" && wpNum >= 2) {
-                  return `
-                    ${rs.envoy && !rs.envoyLostLp
-                      ? `<button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +2 SP (0 LP verloren!)</button>`
-                      : `<span class="text-[var(--warning)] font-semibold">${rs.envoy ? "⚠ LP verloren → max. 1 SP" : "Kein Gesandter gewählt"}</span>`}
-                    <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP (LP verl.)</button>
-                    ${undoBtn}`;
-                }
-                if (state.tacOp === "dominieren" && wpNum >= 3) {
-                  return `
-                    <span>Überlebende Marken: <strong>${aliveDomTokens}</strong> (bereits ${rs.dominateCashed}/3 ausgezahlt).</span>
-                    ${maxDomNow > 0 && !tacMaxed ? `<button type="button" id="btn-cash-dom" class="px-2.5 py-1 rounded border border-[var(--warning)] text-[var(--warning)] font-bold cursor-pointer">★ +${maxDomNow} SP auszahlen</button>` : ""}
-                    ${undoBtn}`;
-                }
-                if (state.tacOp === "saeubern" && wpNum >= 2) {
-                  return `
-                    <button type="button" data-rcheck="sweepDone" class="px-2 py-1 rounded border text-xs font-semibold cursor-pointer ${rs.sweepDone ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)]"}">${rs.sweepDone ? "✓ " : ""}Ziel gefegt (swept)</button>
-                    <button type="button" data-rcheck="clearDone" class="px-2 py-1 rounded border text-xs font-semibold cursor-pointer ${rs.clearDone ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)]"}">${rs.clearDone ? "✓ " : ""}Clear (1 AP)</button>
-                    <button type="button" data-add-sp="${rs.sweepDone && rs.clearDone ? 2 : 1}" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +${rs.sweepDone && rs.clearDone ? 2 : 1} SP buchen</button>
-                    ${undoBtn}`;
-                }
-                if (state.tacOp === "aufreiben") {
-                  return `
-                    <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP (Kill ≤6")</button>
-                    <button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--warning)] text-[var(--warning)] font-bold ${disCls}">${opp.wounds >= 12 ? "★ " : ""}+2 SP (12+ LP ≤6")</button>
-                    ${undoBtn}`;
-                }
-                if (state.tacOp === "banner" && wpNum >= 2) {
-                  return `
-                    <button type="button" data-rcheck="bannerDone" class="px-2 py-1 rounded border text-xs font-semibold cursor-pointer ${rs.bannerDone ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)]"}">${rs.bannerDone ? "✓ " : ""}Banner platziert (1 AP)</button>
-                    <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP (kontroll.)</button>
-                    <button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +2 SP (feindfrei)</button>
-                    ${undoBtn}`;
-                }
-                if (wpNum >= 2) {
-                  return `
-                    <button type="button" data-add-sp="1" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--border)] font-semibold ${disCls}">+1 SP buchen</button>
-                    <button type="button" data-add-sp="2" ${disAttr} class="px-2.5 py-1 rounded border border-[var(--success)] text-[var(--success)] font-bold ${disCls}">★ +2 SP buchen</button>
-                    ${undoBtn}
-                    <span class="text-[var(--muted-foreground)]">${esc(TACOPS[state.tacOp].tip)}</span>`;
-                }
-                return `<span class="text-[var(--muted-foreground)]">WP 1: Vorbereitung — Tac-Op-Wertung startet ab WP 2.</span>`;
-              })()}
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span class="text-xs text-[var(--muted-foreground)]">
-              ${wpNum < 4 ? `Nach Abschluss geht es direkt weiter zu Wendepunkt ${wpNum + 1}.` : "Nach WP 4 wird das komplette 21-SP-Endergebnis mit Primäreinsatz ausgewertet!"}
-            </span>
-            <button type="button" data-finish-round="${wpKey}"
-              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0 hover:opacity-90">
-              ${wpNum < 4 ? `✓ WP ${wpNum} abschließen → Weiter zu WP ${wpNum + 1} →` : "✓ WP 4 abschließen → Zur Gesamtauswertung →"}
-            </button>
-          </div>
-        </div>
+          `;
+        })()}
       `;
 
       return `
@@ -6313,7 +6677,7 @@
                 ★ ${esc(briefing.tacticBadge)}
               </span>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-[var(--border)] bg-[var(--content)] mono-num">
-                ${sb.totalSp}/21 SP • ${state.bp} BP
+                ${sb.totalSp}/21 SP${sb.enemyTracked ? ` vs ~${sb.enemyEstTotal}` : ""} • ${state.bp} BP
               </span>
             </div>
           </div>
@@ -6344,7 +6708,7 @@
               <div class="flex flex-wrap items-center gap-2 min-w-0">
                 <span class="kt-chev">▸</span>
                 <span>Briefing:</span>
-                <span class="text-[var(--muted-foreground)] mono-num">Crit ${sb.critSp}/6 • Kill ${sb.killSp}/6 • Tac ${esc(briefing.tacProg.label)}</span>
+                <span class="text-[var(--muted-foreground)] mono-num">${sb.enemyTracked ? esc(briefing.momentum.scoreLine) : `Crit ${sb.critSp}/6 • Kill ${sb.killSp}/6 • Tac ${esc(briefing.tacProg.label)}`}</span>
               </div>
               ${(briefing.critUrgent || briefing.killUrgent || briefing.tacProg.urgent) ? `<span class="px-1.5 py-0.5 rounded border border-[var(--warning)] text-[var(--warning)] font-bold shrink-0">⚠ Wichtig</span>` : `<span class="text-[var(--muted-foreground)] shrink-0">Details</span>`}
             </summary>
@@ -6354,15 +6718,15 @@
                 <p class="text-[var(--foreground)] leading-snug">${esc(briefing.tacticText)}</p>
               </div>
               <div class="p-2 rounded-lg border ${briefing.critUrgent ? "border-[var(--warning)]" : "border-[var(--border)]"} bg-[var(--card)] space-y-0.5">
-                <div class="font-bold ${briefing.critUrgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Crit Op (${sb.critSp}/6)${sb.primaryPillar === "crit" ? " ★" : ""}</div>
+                <div class="font-bold ${briefing.critUrgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Crit Op (${sb.critSp}/6${sb.enemyCritSp ? ` vs ${sb.enemyCritSp}` : ""})${sb.primaryPillar === "crit" ? " ★" : ""}</div>
                 <p class="text-[var(--foreground)] leading-snug">${esc(briefing.critText)}</p>
               </div>
               <div class="p-2 rounded-lg border ${briefing.killUrgent ? "border-[var(--warning)]" : sb.killOp.isTabled ? "border-[var(--success)]" : "border-[var(--border)]"} bg-[var(--card)] space-y-0.5">
-                <div class="font-bold ${sb.killOp.isTabled ? "text-[var(--success)]" : briefing.killUrgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Kill Op (${sb.killSp}/6)${sb.primaryPillar === "kill" ? " ★" : ""}</div>
+                <div class="font-bold ${sb.killOp.isTabled ? "text-[var(--success)]" : briefing.killUrgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Kill Op (${sb.killSp}/6${sb.enemyKillSp ? ` vs ${sb.enemyKillSp}` : ""})${sb.primaryPillar === "kill" ? " ★" : ""}</div>
                 <p class="text-[var(--foreground)] leading-snug">${esc(briefing.killText)}</p>
               </div>
               <div class="p-2 rounded-lg border ${briefing.tacProg.urgent ? "border-[var(--warning)]" : "border-[var(--border)]"} bg-[var(--card)] space-y-0.5">
-                <div class="font-bold ${briefing.tacProg.urgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Tac Op (${esc(briefing.tacProg.label)})${sb.primaryPillar === "tac" ? " ★" : ""}</div>
+                <div class="font-bold ${briefing.tacProg.urgent ? "text-[var(--warning)]" : "text-[var(--foreground)]"}">Tac Op (${sb.tacSp}/6${sb.enemyTacSp ? ` vs ${sb.enemyTacSp}` : ""})${sb.primaryPillar === "tac" ? " ★" : ""}</div>
                 <p class="text-[var(--foreground)] leading-snug">${esc(briefing.tacProg.reminder)}</p>
               </div>
             </div>
@@ -6469,10 +6833,16 @@
               <div class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] space-y-1 text-xs">
                 <label for="enemy-total-sp-input" class="block font-semibold text-[var(--muted-foreground)]">Gegner-SP (optional)</label>
                 <div class="flex items-center gap-2">
-                  <input id="enemy-total-sp-input" type="number" min="0" max="21" value="${oppSp !== null && !Number.isNaN(oppSp) ? oppSp : ""}" placeholder="0–21"
+                  <input id="enemy-total-sp-input" type="number" min="0" max="21" value="${oppSp !== null && !Number.isNaN(oppSp) ? oppSp : ""}" placeholder="${sb.enemyTracked ? `~${sb.enemyEstTotal}` : "0–21"}"
                     class="w-20 px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-bold mono-num text-[var(--foreground)]" />
                   <span id="summary-outcome-badge">${outcomeBadge}</span>
                 </div>
+                ${sb.enemyTracked ? `
+                  <div class="flex flex-wrap items-center gap-1.5 text-[var(--muted-foreground)] mono-num">
+                    <span>Getrackt: C${sb.enemyCritSp}+K${sb.enemyKillSp}+T${sb.enemyTacSp}+~${sb.enemyPrimaryBonus}P = <strong class="text-[var(--error)]">~${sb.enemyEstTotal}</strong></span>
+                    <button type="button" id="btn-apply-tracked-enemy-sp" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-semibold cursor-pointer hover:border-[var(--primary)]">Übernehmen</button>
+                  </div>
+                ` : ""}
               </div>
             </div>
           </div>
@@ -6486,19 +6856,28 @@
                   <div class="font-bold text-sm text-[var(--foreground)]">1. Crit Op: ${esc(crit.name)}</div>
                   <div class="text-[var(--muted-foreground)]">${sb.primaryPillar === "crit" ? "★ Gewählter Primäreinsatz (+50% Bonus!)" : "Haupt-/Marker-Mission"}</div>
                 </div>
-                <span class="text-base font-bold mono-num text-[var(--primary)]">${sb.critSp} / 6 SP</span>
+                <div class="text-right mono-num shrink-0">
+                  <div class="text-base font-bold text-[var(--primary)]">${sb.critSp} / 6 SP</div>
+                  <div class="font-semibold text-[var(--error)]">Gegner: ${sb.enemyCritSp} / 6</div>
+                </div>
               </div>
               <div class="grid grid-cols-4 gap-1.5">
-                ${wpKeys.map((k, idx) => `
-                  <div class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-center space-y-1">
-                    <div class="font-semibold text-[var(--muted-foreground)]">WP ${idx + 1}</div>
-                    <div class="font-bold mono-num text-sm">${sb.critByWp[k] || 0}</div>
-                    <div class="flex items-center justify-center gap-1">
-                      <button type="button" data-crit-sp="-1" data-crit-wp="${k}" class="w-6 h-6 rounded border border-[var(--border)] bg-[var(--content)] font-bold cursor-pointer">−</button>
-                      <button type="button" data-crit-sp="1" data-crit-wp="${k}" class="w-6 h-6 rounded border border-[var(--border)] bg-[var(--content)] font-bold cursor-pointer">+</button>
+                ${wpKeys.map((k, idx) => {
+                  const wpCap = getCritOpWpCap(state.critOp, k);
+                  const otherSum = wpKeys.filter(x => x !== k).reduce((a, x) => a + (sb.critByWp[x] || 0), 0);
+                  const maxWp = Math.min(wpCap, Math.max(0, 6 - otherSum));
+                  const curVal = sb.critByWp[k] || 0;
+                  return `
+                    <div class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-center space-y-1">
+                      <div class="font-semibold text-[var(--muted-foreground)]">WP ${idx + 1}</div>
+                      <div class="font-bold mono-num text-sm">${curVal}<span class="text-xs text-[var(--muted-foreground)]">/${wpCap}</span></div>
+                      <div class="flex items-center justify-center gap-1">
+                        <button type="button" data-crit-sp="-1" data-crit-wp="${k}" ${curVal <= 0 ? "disabled" : ""} class="w-6 h-6 rounded border border-[var(--border)] bg-[var(--content)] font-bold ${curVal <= 0 ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">−</button>
+                        <button type="button" data-crit-sp="1" data-crit-wp="${k}" ${curVal >= maxWp ? "disabled" : ""} class="w-6 h-6 rounded border border-[var(--border)] bg-[var(--content)] font-bold ${curVal >= maxWp ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">+</button>
+                      </div>
                     </div>
-                  </div>
-                `).join("")}
+                  `;
+                }).join("")}
               </div>
               ${state.critOp === "sequence_code" ? `
                 <div class="text-[var(--primary)] font-semibold">Codesequenz-Straße: [${(state.tacTrack.codesCollected || []).join(", ") || "leer"}] → ${computeLongestStraight(state.tacTrack.codesCollected)} SP</div>
@@ -6512,7 +6891,10 @@
                   <div class="font-bold text-sm text-[var(--foreground)]">2. Kill Op (Ausschaltungen • ${esc(pk.short)})</div>
                   <div class="text-[var(--muted-foreground)]">${sb.primaryPillar === "kill" ? "★ Gewählter Primäreinsatz (+50% Bonus!)" : "Automatisch aus Kill-Tabelle berechnet"}</div>
                 </div>
-                <span class="text-base font-bold mono-num text-[var(--primary)]">${sb.killSp} / 6 SP</span>
+                <div class="text-right mono-num shrink-0">
+                  <div class="text-base font-bold text-[var(--primary)]">${sb.killSp} / 6 SP</div>
+                  <div class="font-semibold text-[var(--error)]">Gegner: ${sb.enemyKillSp} / 6</div>
+                </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div class="p-2 rounded-lg border border-[var(--border)] bg-[var(--card)]">
@@ -6542,7 +6924,10 @@
                   <div class="font-bold text-sm text-[var(--foreground)]">3. Tac Op: ${esc(tac.name)}</div>
                   <div class="text-[var(--muted-foreground)]">${esc(tac.archetype)} • ${esc(pk.short)} ${sb.primaryPillar === "tac" ? "• ★ PRIMÄREINSATZ" : ""}</div>
                 </div>
-                <span class="text-base font-bold mono-num text-[var(--primary)]">${sb.tacSp} / 6 SP</span>
+                <div class="text-right mono-num shrink-0">
+                  <div class="text-base font-bold text-[var(--primary)]">${sb.tacSp} / 6 SP</div>
+                  <div class="font-semibold text-[var(--error)]">Gegner: ${sb.enemyTacSp} / 6</div>
+                </div>
               </div>
               <div class="p-2 rounded-lg border border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -6552,6 +6937,13 @@
                 <div class="inline-flex items-center gap-1 shrink-0">
                   <button type="button" id="summary-tac-dec" class="w-7 h-7 rounded border border-[var(--border)] bg-[var(--content)] font-bold cursor-pointer">−</button>
                   <button type="button" id="summary-tac-inc" class="w-7 h-7 rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--content)] font-bold cursor-pointer">+</button>
+                </div>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-[var(--error)]">Gegner Tac Op (Gesamt): <strong class="mono-num">${sb.enemyTacSp} / 6 SP</strong></span>
+                <div class="inline-flex items-center gap-1 shrink-0">
+                  <button type="button" data-enemy-tac-sp="-1" data-crit-wp="wp4" ${sb.enemyTacSp <= 0 ? "disabled" : ""} class="w-7 h-7 rounded border border-[var(--border)] bg-[var(--content)] font-bold ${sb.enemyTacSp <= 0 ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">−</button>
+                  <button type="button" data-enemy-tac-sp="1" data-crit-wp="wp4" ${sb.enemyTacSp >= 6 ? "disabled" : ""} class="w-7 h-7 rounded border border-[var(--error)] text-[var(--error)] bg-[var(--content)] font-bold ${sb.enemyTacSp >= 6 ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}">+</button>
                 </div>
               </div>
             </div>
@@ -6637,7 +7029,7 @@
       if (!VALID_SCREENS.includes(state.screen)) state.screen = "start";
       if (!VALID_SETUP_SECTIONS.includes(state.setupSection)) state.setupSection = "overview";
       if (!VALID_TABS.includes(state.tab)) state.tab = "p0";
-      _rc = { weapons: {}, recipes: {}, ectx: {}, killOp: null, scoreBreakdown: null };
+      _rc = { weapons: {}, recipes: {}, ectx: {}, killOp: null, scoreBreakdown: null, momentum: {} };
       try {
         renderHUD();
         const main = document.getElementById("app-main");
@@ -6829,6 +7221,7 @@
         setupCritSel.addEventListener("change", (e) => {
           if (CRIT_OPS[e.target.value]) {
             state.critOp = e.target.value;
+            clampCritScoresForObj(state);
             render();
           }
         });
@@ -6888,6 +7281,7 @@
           state.tacOp = recM.tacOp;
           state.primaryOp = recM.primaryOp;
           state.tacTrack = defaultTacTrack();
+          clampCritScoresForObj(state);
           render();
         });
       });
@@ -6896,6 +7290,7 @@
         el.addEventListener("click", () => {
           if (CRIT_OPS[el.dataset.critop]) {
             state.critOp = el.dataset.critop;
+            clampCritScoresForObj(state);
             render();
           }
         });
@@ -6919,18 +7314,67 @@
         });
       });
 
-      // Crit Op SP stepper (works in WP 1-4 and Summary)
+      // Crit Op SP stepper — strictly bounded by mission's per-WP cap AND 6-SP game cap
       document.querySelectorAll("[data-crit-sp]").forEach(el => {
         el.addEventListener("click", () => {
+          if (el.disabled) return;
           const targetWp = el.dataset.critWp || state.tab;
           if (!state[targetWp] || !["wp1", "wp2", "wp3", "wp4"].includes(targetWp)) return;
           const delta = Number(el.dataset.critSp);
           const cur = Number(state[targetWp].critSp || 0);
+          const wpCap = getCritOpWpCap(state.critOp, targetWp);
           const otherSum = ["wp1", "wp2", "wp3", "wp4"]
             .filter(k => k !== targetWp)
             .reduce((acc, k) => acc + Math.max(0, Number(state[k].critSp || 0)), 0);
-          const maxForWp = Math.max(0, 6 - otherSum);
+          const maxForWp = Math.min(wpCap, Math.max(0, 6 - otherSum));
           state[targetWp].critSp = Math.max(0, Math.min(maxForWp, cur + delta));
+          render();
+        });
+      });
+
+      // Opponent Crit Op SP stepper — shares exact same mission per-WP cap AND 6-SP game cap
+      document.querySelectorAll("[data-enemy-crit-sp]").forEach(el => {
+        el.addEventListener("click", () => {
+          if (el.disabled) return;
+          const targetWp = el.dataset.critWp || state.tab;
+          if (!state[targetWp] || !["wp1", "wp2", "wp3", "wp4"].includes(targetWp)) return;
+          const delta = Number(el.dataset.enemyCritSp);
+          const cur = Number(state[targetWp].enemyCritSp || 0);
+          const wpCap = getCritOpWpCap(state.critOp, targetWp);
+          const otherSum = ["wp1", "wp2", "wp3", "wp4"]
+            .filter(k => k !== targetWp)
+            .reduce((acc, k) => acc + Math.max(0, Number(state[k].enemyCritSp || 0)), 0);
+          const maxForWp = Math.min(wpCap, Math.max(0, 6 - otherSum));
+          state[targetWp].enemyCritSp = Math.max(0, Math.min(maxForWp, cur + delta));
+          render();
+        });
+      });
+
+      // Opponent Tac Op SP stepper — bounded 0..6 across WP 1-4
+      document.querySelectorAll("[data-enemy-tac-sp]").forEach(el => {
+        el.addEventListener("click", () => {
+          if (el.disabled) return;
+          const targetWp = el.dataset.critWp || state.tab;
+          const wpKeys = ["wp1", "wp2", "wp3", "wp4"];
+          if (!state[targetWp] || !wpKeys.includes(targetWp)) return;
+          const delta = Number(el.dataset.enemyTacSp);
+          if (delta < 0 && (state[targetWp].enemyTacSp || 0) === 0 && el.dataset.critWp) {
+            // Summary global decrement: subtract from latest WP that has opponent Tac SP
+            for (let i = wpKeys.length - 1; i >= 0; i--) {
+              const k = wpKeys[i];
+              if ((state[k].enemyTacSp || 0) > 0) {
+                state[k].enemyTacSp = Math.max(0, state[k].enemyTacSp + delta);
+                break;
+              }
+            }
+          } else {
+            const cur = Number(state[targetWp].enemyTacSp || 0);
+            const otherSum = wpKeys
+              .filter(k => k !== targetWp)
+              .reduce((acc, k) => acc + Math.max(0, Number(state[k].enemyTacSp || 0)), 0);
+            const maxForWp = Math.max(0, 6 - otherSum);
+            state[targetWp].enemyTacSp = Math.max(0, Math.min(maxForWp, cur + delta));
+          }
           render();
         });
       });
@@ -6997,6 +7441,13 @@
         enemySpInp.addEventListener("input", (e) => updateOppSp(e.target.value, false));
         enemySpInp.addEventListener("change", (e) => {
           updateOppSp(e.target.value, true);
+          render();
+        });
+      }
+      const btnApplyTrackedEnemySp = document.getElementById("btn-apply-tracked-enemy-sp");
+      if (btnApplyTrackedEnemySp) {
+        btnApplyTrackedEnemySp.addEventListener("click", () => {
+          state.enemyTotalSp = computeScoreBreakdown().enemyEstTotal;
           render();
         });
       }
