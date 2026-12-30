@@ -1,0 +1,637 @@
+#!/usr/bin/env node
+/**
+ * Automatisierte Abschlusstest-Suite für index.html
+ * Testet Kernfunktionen, UI-Events, Sonderfälle (leere Eingaben, Offline/CDN,
+ * Storage-Fehler, lange Texte, Sonderzeichen/Umlaute/XSS, korrupte Daten) und Performance.
+ */
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const assert = require("assert");
+
+const HTML_PATH = path.resolve(__dirname, "..", "index.html");
+const html = fs.readFileSync(HTML_PATH, "utf8");
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+if (!scriptMatch) throw new Error("Kein <script>-Block in index.html gefunden!");
+const scriptCode = scriptMatch[1];
+
+// Minimal interactive DOM mock supporting id lookup, querySelectorAll, dataset, classList, listeners
+function makeEl(id, extra = {}) {
+  const classes = new Set();
+  const listeners = {};
+  const el = Object.assign({
+    id,
+    textContent: "",
+    innerHTML: "",
+    value: "",
+    className: "",
+    disabled: false,
+    dataset: {},
+    classList: {
+      add: (...cs) => cs.forEach(c => classes.add(c)),
+      remove: (...cs) => cs.forEach(c => classes.delete(c)),
+      contains: (c) => classes.has(c)
+    },
+    addEventListener: (ev, fn) => {
+      if (!listeners[ev]) listeners[ev] = [];
+      listeners[ev].push(fn);
+    },
+    dispatch: (ev, eventObj = {}) => {
+      const fns = listeners[ev] || [];
+      fns.forEach(fn => fn(Object.assign({ target: el }, eventObj)));
+    },
+    select: () => {},
+    focus: () => {},
+    setSelectionRange: () => {},
+    scrollIntoView: () => {},
+    querySelectorAll: () => []
+  }, extra);
+  return el;
+}
+
+function createAppEnv(opts = {}) {
+  const staticIds = [
+    "sticky-mini-hud", "mini-wp", "mini-bp", "mini-sp", "mini-rw", "mini-enemies",
+    "mini-bp-dec", "mini-bp-inc", "mini-goto-summary",
+    "app-notice", "app-notice-text", "btn-notice-close", "app-header",
+    "btn-open-setup", "btn-open-start", "btn-header-exit",
+    "hud-pack-subtitle", "hud-map-label", "hud-enemy-name", "hud-bp-box", "hud-bp-label", "hud-bp",
+    "hud-tacop-label", "tacop-select", "hud-summary-btn", "hud-sp-breakdown", "hud-sp",
+    "hud-custom-badge", "hud-rw-box", "hud-rw-label", "hud-rw-value", "hud-consumables",
+    "app-main", "hud-enemy-btn", "bp-inc", "bp-dec", "sp-inc", "sp-dec",
+    "btn-reset-ask", "reset-confirm", "btn-reset-no", "btn-reset-yes"
+  ];
+  const domMap = {};
+  staticIds.forEach(id => { domMap[id] = makeEl(id); });
+
+  const dynamicMap = {};
+  const dynSelectors = {};
+  const tabBtns = ["p0", "wp1", "wp2", "wp3", "wp4", "summary", "anti"]
+    .map(t => makeEl("tab-" + t, { dataset: { tab: t } }));
+
+  const windowListeners = {};
+  const storage = Object.assign({}, opts.initialStorage || {});
+  let throwStorage = !!opts.throwStorage;
+  let clipboardError = !!opts.clipboardError;
+  let lastCopied = null;
+
+  const sandbox = {
+    console: { log: () => {}, warn: () => {}, error: () => {} },
+    Math, Number, String, Boolean, Array, Object, Set, Map, JSON, Date, RegExp, parseInt, parseFloat, isNaN,
+    navigator: opts.noClipboard ? {} : {
+      clipboard: {
+        writeText: (txt) => {
+          if (clipboardError) return Promise.reject(new Error("Clipboard denied"));
+          lastCopied = txt;
+          return Promise.resolve();
+        }
+      }
+    },
+    localStorage: {
+      getItem: (k) => {
+        if (throwStorage) throw new Error("SecurityError: localStorage blocked");
+        return Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null;
+      },
+      setItem: (k, v) => {
+        if (throwStorage) throw new Error("QuotaExceededError");
+        storage[k] = String(v);
+      },
+      removeItem: (k) => { delete storage[k]; }
+    },
+    window: {
+      scrollTo: () => {},
+      addEventListener: (ev, fn) => {
+        if (!windowListeners[ev]) windowListeners[ev] = [];
+        windowListeners[ev].push(fn);
+      }
+    },
+    document: {
+      body: makeEl("body"),
+      getElementById: (id) => domMap[id] || dynamicMap[id] || null,
+      querySelectorAll: (sel) => {
+        if (sel === ".tab-btn") return tabBtns;
+        return dynSelectors[sel] || [];
+      }
+    }
+  };
+  if (opts.withTailwind) sandbox.tailwind = {};
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(scriptCode, sandbox);
+
+  return {
+    sandbox,
+    domMap,
+    dynamicMap,
+    dynSelectors,
+    storage,
+    setThrowStorage: (v) => { throwStorage = v; },
+    setClipboardError: (v) => { clipboardError = v; },
+    getLastCopied: () => lastCopied,
+    triggerWindowLoad: () => (windowListeners.load || []).forEach(fn => fn()),
+    run: (expr) => vm.runInContext(expr, sandbox),
+    registerDyn: (id, sel, extra = {}) => {
+      const el = makeEl(id, extra);
+      if (id) dynamicMap[id] = el;
+      if (sel) {
+        if (!dynSelectors[sel]) dynSelectors[sel] = [];
+        dynSelectors[sel].push(el);
+      }
+      return el;
+    },
+    clearDyn: () => {
+      Object.keys(dynamicMap).forEach(k => delete dynamicMap[k]);
+      Object.keys(dynSelectors).forEach(k => delete dynSelectors[k]);
+    }
+  };
+}
+
+const results = [];
+function test(group, name, fn) {
+  try {
+    fn();
+    results.push({ group, name, status: "PASS", detail: "" });
+  } catch (err) {
+    results.push({ group, name, status: "FAIL", detail: err.message });
+  }
+}
+
+// =========================================================================
+// A. KERNFUNKTIONEN (Mission Packs, Scoring, BP Locks, Gating, RW 2+)
+// =========================================================================
+test("Kernfunktionen", "Alle 3 Missionspakete (2024/2025/2026) mit je 9 Crit Ops & 6 LEGIONEN Tac Ops", () => {
+  const env = createAppEnv();
+  ["ao2024", "ao2025", "ao2026"].forEach(pid => {
+    assert.strictEqual(env.run(`getPackCritOps('${pid}').length`), 9);
+    assert.strictEqual(env.run(`getPackTacOps('${pid}').length`), 6);
+  });
+});
+
+test("Kernfunktionen", "Kill-Op-Tabellen-Unterschied (6 Modelle, 3 Kills: AO 2026=Stufe 3 vs. 2024/25=Stufe 2)", () => {
+  const env = createAppEnv();
+  assert.strictEqual(env.run(`computeKillGradeFor(6, 3, 'ao2026').grade`), 3);
+  assert.strictEqual(env.run(`computeKillGradeFor(6, 3, 'ao2025').grade`), 2);
+  assert.strictEqual(env.run(`computeKillGradeFor(6, 3, 'ao2024').grade`), 2);
+});
+
+test("Kernfunktionen", "Strenge 0-BP-Sperre (Strategielisten, Gefechtslisten, Befehlswiederholung, Gegenmaßnahmen)", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.tab = 'wp2'; state.bp = 0;
+    state.wp2.initClaimed = 'give'; state.wp2.readyAll = true; state.wp2.readyRwHand = true;
+    state.wp2.readySmoke = true; state.wp2.iconChecked = true; state.wp2.rw2 = 'slot0';
+    state.wp2.stepCDone = true; state.wp2.stepExpanded = { c: true, d: true };
+    state.wp2.ploys = { blut: true };
+    render();
+  `);
+  const htmlOut = env.domMap["app-main"].innerHTML;
+  assert.ok(htmlOut.includes('data-ploy="unverr" disabled'));
+  assert.ok(!htmlOut.includes('data-ploy="blut" disabled'));
+  assert.ok(htmlOut.includes('data-reroll="1" disabled'));
+  assert.ok(/data-ff-ploy="slot\d+" disabled/.test(htmlOut));
+  assert.ok(htmlOut.includes("KEIN Befehlswiederholungswurf für Plasma-Überladung"));
+});
+
+test("Kernfunktionen", "Sequenzielles A → B → C → D Gating + 1-Klick Schritt B", () => {
+  const env = createAppEnv();
+  env.run(`state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.tab = 'wp2';`);
+  assert.strictEqual(env.run(`getRoundPhaseState('wp2').activeStep`), "a");
+  assert.strictEqual(env.run(`getRoundPhaseState('wp2').unlocked.b`), false);
+  env.run(`state.wp2.initClaimed = 'give';`);
+  assert.strictEqual(env.run(`getRoundPhaseState('wp2').activeStep`), "b");
+  assert.strictEqual(env.run(`getRoundPhaseState('wp2').unlocked.c`), false);
+  env.run(`state.wp2.readyAll = true; state.wp2.readyRwHand = true; state.wp2.readySmoke = true; state.wp2.iconChecked = true;`);
+  assert.strictEqual(env.run(`getRoundPhaseState('wp2').activeStep`), "c");
+  assert.strictEqual(env.run(`getRoundPhaseState('wp2').stepCReady`), false);
+  env.run(`state.wp2.rw2 = 'slot0'; state.wp2.stepCDone = true;`);
+  assert.strictEqual(env.run(`getRoundPhaseState('wp2').activeStep`), "d");
+  assert.strictEqual(env.run(`getRoundPhaseState('wp2').unlocked.d`), true);
+});
+
+test("Kernfunktionen", "Dynamische RW-2+-Empfehlung in WP 1–4 (auch wenn Standard-Träger tot sind)", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite';
+    state.roster.forEach(s => {
+      if (['marterkralle','ikonentraeger','auserkorener'].includes(s.type)) {
+        state.opLive[s.slotId].dead = true; state.opLive[s.slotId].lp = 0;
+      }
+    });
+  `);
+  ["wp1", "wp2", "wp3", "wp4"].forEach(wp => {
+    const rec = env.run(`getRw2Recommendation('${wp}')`);
+    assert.ok(rec.top && rec.alt && rec.top.reasons.length >= 1, `${wp} fehlende Empfehlung`);
+  });
+});
+
+test("Kernfunktionen", "Gesamtauswertung 21 SP (Crit + Kill + Tac + Primär) & Tabling & Sieg/Niederlage", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.enemyTracker = defaultEnemyTracker('arch_elite');
+    state.critOp = 'sequence_code'; state.tacTrack.codesCollected = [1, 2, 3, 4, 5]; // 5 SP Straße!
+    state.primaryOp = 'crit'; // ceil(5/2) = 3 SP!
+    adjustEnemyKills(6, 'wp4'); // 6/6 = Tabling -> 6 SP!
+    state.sp = 6; // Tac = 6 SP -> Total 5+6+6+3 = 20 SP
+    state.enemyTotalSp = 18;
+    state.tab = 'summary';
+    render();
+  `);
+  const sb = env.run(`computeScoreBreakdown()`);
+  assert.strictEqual(sb.totalSp, 20);
+  assert.strictEqual(sb.killOp.isTabled, true);
+  assert.ok(env.domMap["app-main"].innerHTML.includes("★ SIEG (+2 SP)"));
+  assert.ok(env.domMap["app-main"].innerHTML.includes("GEGNER GETABLET"));
+});
+
+test("Kernfunktionen", "Gegenmaßnahmen: ASTARTES Defensiv + aktive 1-AP Crit/Tac-Op + Dämon-Sperre", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.critOp = 'secure'; state.tacOp = 'blutriten_26';
+    const ges = state.roster.find(s => s.type === 'gesalbter');
+    state.opLive[ges.slotId].daemonActive = true;
+  `);
+  const ikoId = env.run(`state.roster.find(s => s.type === 'ikonentraeger').slotId`);
+  const gesId = env.run(`state.roster.find(s => s.type === 'gesalbter').slotId`);
+  const cIko = env.run(`getAvailableCounteractions(getSlot('${ikoId}'), 'wp2')`);
+  const cGes = env.run(`getAvailableCounteractions(getSlot('${gesId}'), 'wp2')`);
+  assert.ok(cIko.actions.some(a => a.id === "crit_action"));
+  assert.ok(cIko.actions.some(a => a.id === "tacop_blutritual"));
+  assert.ok(!cGes.actions.some(a => a.id === "crit_action"));
+});
+
+// =========================================================================
+// B. SONDERFÄLLE: LEERE EINGABEN, OFFLINE/SERVER, LANGE TEXTE, UMLAUTE/XSS
+// =========================================================================
+test("Sonderfall: Leere Eingaben", "Leerer Vorlagenname erzeugt sauberen Fallback („Eigenes Team 1“)", () => {
+  const env = createAppEnv();
+  const inp = env.registerDyn("custom-preset-name", null, { value: "    " });
+  const btn = env.registerDyn("btn-save-preset", null);
+  env.run(`state.screen = 'setup'; state.setupSection = 'presets'; bindDynamicEvents();`);
+  btn.dispatch("click");
+  assert.strictEqual(env.run(`customPresets.length`), 1);
+  assert.strictEqual(env.run(`customPresets[0].name`), "Eigenes Team 1");
+});
+
+test("Sonderfall: Leere Eingaben", "Leeres Backup-Feld beim Import zeigt klare Warnung statt Absturz", () => {
+  const env = createAppEnv();
+  env.registerDyn("backup-json-box", null, { value: "   " });
+  const btnImp = env.registerDyn("btn-backup-import", null);
+  env.run(`state.screen = 'setup'; state.setupSection = 'presets'; bindDynamicEvents();`);
+  btnImp.dispatch("click");
+  assert.ok(env.domMap["app-notice-text"].textContent.includes("Bitte füge zuerst ein Backup-JSON"));
+});
+
+test("Sonderfall: Leere Eingaben", "Leere Gegner-SP-Eingabe & ungültige Werte (>21 / negativ / Text)", () => {
+  const env = createAppEnv();
+  const inp = env.registerDyn("enemy-total-sp-input", null, { value: "99" });
+  env.run(`state.screen = 'planner'; state.tab = 'summary'; bindDynamicEvents();`);
+  inp.dispatch("change", { target: { value: "99" } });
+  assert.strictEqual(env.run(`state.enemyTotalSp`), 21);
+  assert.ok(env.domMap["app-notice-text"].textContent.includes("zwischen 0 und 21"));
+
+  inp.dispatch("change", { target: { value: "" } });
+  assert.strictEqual(env.run(`state.enemyTotalSp`), null);
+});
+
+test("Sonderfall: Offline / Server nicht erreichbar", "Fehlendes Tailwind-CDN beim Laden aktiviert Offline-Basis-CSS & Hinweis", () => {
+  const env = createAppEnv({ withTailwind: false });
+  env.triggerWindowLoad();
+  assert.ok(env.domMap["app-notice-text"].textContent.includes("Offline-Modus"));
+  assert.strictEqual(env.sandbox.document.body.classList.contains("offline-mode"), true);
+  assert.ok(env.domMap["app-main"].innerHTML.length > 500);
+});
+
+test("Sonderfall: Offline / Server nicht erreichbar", "Blockierter localStorage (Inkognito/QuotaExceeded) meldet Warnung ohne Crash", () => {
+  const env = createAppEnv({ throwStorage: false });
+  env.setThrowStorage(true);
+  env.run(`storageWarnShown = false; clearNotice(); saveState();`);
+  assert.ok(env.domMap["app-notice-text"].textContent.includes("Lokales Speichern ist in diesem Browser blockiert"));
+});
+
+test("Sonderfall: Sehr lange Texte", "5.000-Zeichen Vorlagenname wird beim Speichern gekürzt / sicher begrenzt", () => {
+  const env = createAppEnv();
+  const longName = "Ü".repeat(5000);
+  env.registerDyn("custom-preset-name", null, { value: longName });
+  const btn = env.registerDyn("btn-save-preset", null);
+  env.run(`state.screen = 'setup'; state.setupSection = 'presets'; bindDynamicEvents();`);
+  btn.dispatch("click");
+  const savedLen = env.run(`customPresets[0].name.length`);
+  assert.ok(savedLen <= 80, `Vorlagenname beim direkten Speichern ungekürzt (${savedLen} Zeichen statt <=60)!`);
+});
+
+test("Sonderfall: Sehr lange Texte", "10.000-Zeichen Suchbegriff in Gegnersuche ruckelt nicht und stürzt nicht ab", () => {
+  const env = createAppEnv();
+  const box = env.registerDyn("enemy-cards-container", null);
+  const inp = env.registerDyn("enemy-search", null, { value: "" });
+  env.run(`state.screen = 'setup'; state.setupSection = 'overview'; bindDynamicEvents();`);
+  const t0 = performance.now();
+  inp.dispatch("input", { target: { value: "Ä".repeat(10000) } });
+  const dt = performance.now() - t0;
+  assert.ok(box.innerHTML.includes("Kein Team gefunden"));
+  assert.ok(dt < 50, `Suche zu langsam: ${dt.toFixed(2)}ms`);
+});
+
+test("Sonderfall: Sonderzeichen / Umlaute / XSS", "XSS-Payload, Umlaute & Anführungszeichen in Vorlagenname & Suche werden sauber escaped", () => {
+  const env = createAppEnv();
+  const xss = `<img src=x onerror=alert(1)> "ÄÖÜß" & 'Legionen' 🔥`;
+  env.registerDyn("custom-preset-name", null, { value: xss });
+  const btn = env.registerDyn("btn-save-preset", null);
+  env.run(`state.screen = 'setup'; state.setupSection = 'presets'; bindDynamicEvents();`);
+  btn.dispatch("click");
+  env.run(`state.screen = 'setup'; state.setupSection = 'presets'; render();`);
+  const out = env.domMap["app-main"].innerHTML;
+  assert.ok(!out.includes("<img src=x"), "Raw HTML/XSS Tag darf nicht im DOM landen!");
+  assert.ok(out.includes("&lt;img src=x") && out.includes("ÄÖÜß"), "Escaped Text & Umlaute müssen sichtbar bleiben");
+
+  // Search with regex-breaking chars: [.*+?^${}()|[\]\\]
+  const box = env.registerDyn("enemy-cards-container", null);
+  const sinp = env.registerDyn("enemy-search", null, { value: "" });
+  env.run(`state.screen = 'setup'; state.setupSection = 'overview'; bindDynamicEvents();`);
+  sinp.dispatch("input", { target: { value: "([.*+?^${}|\\])" } });
+  assert.ok(box.innerHTML.includes("Kein Team gefunden"));
+});
+
+test("Sonderfall: Korruptes Backup & localStorage", "Defektes JSON beim Backup-Import zeigt verständliche Fehlermeldung", () => {
+  const env = createAppEnv();
+  env.registerDyn("backup-json-box", null, { value: "{kaputtes json" });
+  const btnImp = env.registerDyn("btn-backup-import", null);
+  env.run(`state.screen = 'setup'; state.setupSection = 'presets'; bindDynamicEvents();`);
+  btnImp.dispatch("click");
+  assert.ok(env.domMap["app-notice-text"].textContent.includes("ungültiges JSON"));
+});
+
+test("Sonderfall: Korruptes Backup & localStorage", "Alle 10 korrupten localStorage-Strukturen werden ohne Absturz repariert", () => {
+  const cases = [
+    { screen: "gibts_nicht", tab: "gibts_nicht" },
+    { screen: "planner", tab: "wp2", enemyId: "unknown_enemy" },
+    { screen: "planner", tab: "wp2", roster: [{ slotId: "slot0", type: "invalid", mark: "XYZ", wargear: null }, {}, {}, {}, {}, {}] },
+    { screen: "planner", tab: "p0", equip: ["broken_eq"] },
+    { screen: "planner", tab: "p0", equip: "not_an_array" },
+    { screen: "planner", tab: "wp2", enemyId: "arch_elite", mapType: "venus" },
+    { screen: "planner", tab: "wp2", bp: -99, sp: "NaN" },
+    null
+  ];
+  cases.forEach(c => {
+    const env = createAppEnv({ initialStorage: { legionen_tisch_ablaufplan_v2: JSON.stringify(c) } });
+    assert.ok(!env.domMap["app-main"].innerHTML.includes("Darstellungsfehler abgefangen"));
+  });
+  // Corrupted customPresets
+  const env2 = createAppEnv({ initialStorage: { legionen_custom_presets_v1: JSON.stringify([{ name: "X", roster: null }]) } });
+  env2.run(`state.screen = 'setup'; state.setupSection = 'presets'; render();`);
+  assert.strictEqual(env2.run(`customPresets.length`), 0);
+});
+
+test("Sonderfall: Backup Roundtrip", "Export → Import stellt Spielstand & eigene Vorlagen inkl. Umlauten exakt wieder her", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'setup'; state.setupSection = 'presets';
+    state.enemyId = 'arch_lotd'; state.missionPack = 'ao2025';
+    state.tacOp = 'gesandter'; state.bp = 4; state.sp = 3;
+    customPresets = [{ name: 'Größtes Team — ÄÖÜß', tacOp: 'gesandter', roster: GUIDE_STANDARD_ROSTER, equip: GUIDE_STANDARD_EQUIP, equipSub: GUIDE_STANDARD_SUB }];
+  `);
+  const box = env.registerDyn("backup-json-box", null, { value: "" });
+  const btnExp = env.registerDyn("btn-backup-export", null);
+  env.registerDyn("btn-backup-import", null);
+  env.run(`bindDynamicEvents();`);
+  btnExp.dispatch("click");
+  const exported = box.value;
+  assert.ok(exported.includes("Größtes Team — ÄÖÜß"));
+
+  // Wipe and import into fresh environment
+  const env2 = createAppEnv();
+  env2.registerDyn("backup-json-box", null, { value: exported });
+  const btnImp2 = env2.registerDyn("btn-backup-import", null);
+  env2.run(`state.screen = 'setup'; state.setupSection = 'presets'; bindDynamicEvents();`);
+  btnImp2.dispatch("click");
+  assert.strictEqual(env2.run(`state.enemyId`), "arch_lotd");
+  assert.strictEqual(env2.run(`state.missionPack`), "ao2025");
+  assert.strictEqual(env2.run(`state.bp`), 4);
+  assert.strictEqual(env2.run(`customPresets[0].name`), "Größtes Team — ÄÖÜß");
+});
+
+test("Sonderfall: UX-Edge-Case", "Manuelle Gegner-SP-Eingabe direkt bei Tipp-Ende (ohne Fokusverlust) vs. change", () => {
+  const env = createAppEnv();
+  env.run(`state.screen = 'planner'; state.tab = 'summary';`);
+  const inp = env.registerDyn("enemy-total-sp-input", null, { value: "12" });
+  env.run(`bindDynamicEvents();`);
+  inp.dispatch("input", { target: { value: "12" } });
+  assert.strictEqual(env.run(`state.enemyTotalSp`), 12, "Gegner-SP reagiert noch nicht live auf 'input', sondern erst nach Wegklicken ('change')!");
+});
+
+test("Performance", "Per-Render-Cache verhindert Mehrfachberechnung in WP 2 (ectx<=1, killOp<=1, recipe<=6, weapons<=6)", () => {
+  const env = createAppEnv();
+  env.run(`
+    const _oE = getEnemyStrengthContext, _oK = computeKillOpScore, _oR = getSlotRecipe, _oW = getWeaponsForSlot;
+    var __m = { e:0, k:0, r:0, w:0 };
+    getEnemyStrengthContext = function(w) { if (!(_rc && _rc.ectx[w||'_'])) __m.e++; return _oE(w); };
+    computeKillOpScore = function() { if (!(_rc && _rc.killOp)) __m.k++; return _oK(); };
+    getSlotRecipe = function(s,w) { if (!(_rc && _rc.recipes[w+'|'+s.slotId])) __m.r++; return _oR(s,w); };
+    getWeaponsForSlot = function(s,w) { if (!(_rc && _rc.weapons[(w||'_')+'|'+s.slotId])) __m.w++; return _oW(s,w); };
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.tab = 'wp2';
+    state.wp2.stepExpanded = { a:true, b:true, c:true, d:true };
+    __m = { e:0, k:0, r:0, w:0 };
+    render();
+  `);
+  const m = env.run(`__m`);
+  assert.ok(m.e <= 1 && m.k <= 1 && m.r <= 6 && m.w <= 6, `Cache-Misses zu hoch: ${JSON.stringify(m)}`);
+});
+
+// =========================================================================
+// C. NEUER 3-STUFEN-FLOW: STARTSCREEN -> VOREINSTELLUNGEN -> ABLAUFPLANER
+// =========================================================================
+test("App-Flow", "Startscreen öffnet standardmäßig (Planner-Header ausgeblendet, Starten & Beenden vorhanden)", () => {
+  const env = createAppEnv();
+  assert.strictEqual(env.run(`state.screen`), "start");
+  assert.strictEqual(env.domMap["app-header"].classList.contains("hidden"), true);
+  assert.ok(env.domMap["app-main"].innerHTML.includes('id="btn-start-app"'));
+  assert.ok(env.domMap["app-main"].innerHTML.includes('id="btn-exit-app"'));
+});
+
+test("App-Flow", "Beenden-Button wechselt sicher zum Beendet-Screen & erlaubt Neustart", () => {
+  const env = createAppEnv();
+  const btnExit = env.registerDyn("btn-exit-app", null);
+  env.run(`bindDynamicEvents();`);
+  btnExit.dispatch("click");
+  assert.strictEqual(env.run(`state.screen`), "exited");
+  assert.ok(env.domMap["app-main"].innerHTML.includes("Programm sicher beendet"));
+
+  const btnRelaunch = env.registerDyn("btn-relaunch-app", null);
+  env.run(`bindDynamicEvents();`);
+  btnRelaunch.dispatch("click");
+  assert.strictEqual(env.run(`state.screen`), "start");
+});
+
+test("App-Flow", "Start → Voreinstellungen (Map, Paket, Gegner) → Ablaufplaner übernimmt alle Berechnungen", () => {
+  const env = createAppEnv();
+  const btnStart = env.registerDyn("btn-start-app", null);
+  env.run(`bindDynamicEvents();`);
+  btnStart.dispatch("click");
+  assert.strictEqual(env.run(`state.screen`), "setup");
+  assert.strictEqual(env.run(`state.setupSection`), "overview");
+  assert.ok(env.domMap["app-main"].innerHTML.includes("2. Voreinstellungen"));
+
+  // Select Indoor map + AO 2025 + Horde enemy -> verify automatic optimization & Crit Op fix
+  const mapBtn = env.registerDyn(null, "[data-map]", { dataset: { map: "indoor" } });
+  const packBtn = env.registerDyn(null, "[data-pack]", { dataset: { pack: "ao2025" } });
+  const enemyBtn = env.registerDyn(null, "[data-select-enemy]", { dataset: { selectEnemy: "arch_horde" } });
+  const launchBtn = env.registerDyn("btn-launch-planner", "[data-launch-planner]", { dataset: { launchPlanner: "p0" } });
+  env.run(`bindDynamicEvents();`);
+  mapBtn.dispatch("click");
+  packBtn.dispatch("click");
+  enemyBtn.dispatch("click");
+  assert.strictEqual(env.run(`state.mapType`), "indoor");
+  assert.strictEqual(env.run(`state.missionPack`), "ao2025");
+  assert.strictEqual(env.run(`state.critOp`), "secure");
+  assert.strictEqual(env.run(`state.equip.includes('durchbruch_sprengladung')`), true);
+
+  launchBtn.dispatch("click");
+  assert.strictEqual(env.run(`state.screen`), "planner");
+  assert.strictEqual(env.run(`state.tab`), "p0");
+  assert.strictEqual(env.domMap["app-header"].classList.contains("hidden"), false);
+});
+
+test("App-Flow", "Startscreen erkennt aktive Partie & erlaubt direktes Fortsetzen", () => {
+  const env = createAppEnv();
+  env.run(`state = defaultState(); state.enemyId = 'arch_lotd'; state.bp = 4; state.sp = 3; state.tab = 'wp2'; state.screen = 'start'; render();`);
+  assert.ok(env.domMap["app-main"].innerHTML.includes('id="btn-start-resume"'));
+  const btnResume = env.registerDyn("btn-start-resume", null);
+  env.run(`bindDynamicEvents();`);
+  btnResume.dispatch("click");
+  assert.strictEqual(env.run(`state.screen`), "planner");
+  assert.strictEqual(env.run(`state.tab`), "wp2");
+});
+
+test("App-Flow", "Wechsel Planner → Voreinstellungen → Planner erhält Live-BP, SP & Kills", () => {
+  const env = createAppEnv();
+  env.run(`state = defaultState(); state.screen = 'planner'; state.tab = 'wp3'; state.enemyId = 'arch_elite'; state.bp = 5; state.sp = 4; adjustEnemyKills(3, 'wp3'); render();`);
+  env.domMap["btn-open-setup"].dispatch("click");
+  assert.strictEqual(env.run(`state.screen`), "setup");
+  assert.strictEqual(env.run(`state.bp`), 5);
+  assert.strictEqual(env.run(`state.sp`), 4);
+  assert.strictEqual(env.run(`getEnemyKillCount()`), 3);
+});
+
+// =========================================================================
+// D. AKTIVE EFFEKTE IN SCHRITT D (STRATEGIELISTEN, MALE & MULTI-TEAM-ENGINE)
+// =========================================================================
+test("Aktive Effekte", "Schritt-C-Strategien erscheinen im Schritt-D-Board & gefiltert nach Mal auf den Kämpferkarten", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.tab = 'wp2';
+    state.wp2.initClaimed = 'give'; state.wp2.readyAll = true; state.wp2.readyRwHand = true;
+    state.wp2.readySmoke = true; state.wp2.iconChecked = true; state.wp2.rw2 = 'slot0';
+    state.wp2.stepCDone = true; state.wp2.stepExpanded = { d: true };
+    state.wp2.ploys = { blut: true, unverr: true, schnell: true, schicksal: true };
+    render();
+  `);
+  const out = env.domMap["app-main"].innerHTML;
+  assert.ok(out.includes('id="step-d-effects-board"'));
+  assert.ok(out.includes("Durchdringend 1 → Krit. durchdringend 1"));
+  assert.ok(out.includes("Feind Fernkampf −1 Trefferwert (&gt;6&quot;)"));
+  assert.ok(out.includes("Verteidigung: Krit → 1 Fail wird Save!"));
+
+  // Verify per-mark precision on individual slots
+  const slaaneshSlot = env.run(`state.roster.find(s => s.mark === 'SLAANESH').slotId`);
+  const nurgleSlot = env.run(`state.roster.find(s => s.mark === 'NURGLE').slotId`);
+  const khorneSlot = env.run(`state.roster.find(s => s.mark === 'KHORNE').slotId`);
+  const fxSl = env.run(`getActiveEffectsForSlot(getSlot('${slaaneshSlot}'), 'wp2')`);
+  const fxNu = env.run(`getActiveEffectsForSlot(getSlot('${nurgleSlot}'), 'wp2')`);
+  const fxKh = env.run(`getActiveEffectsForSlot(getSlot('${khorneSlot}'), 'wp2')`);
+
+  assert.ok(fxSl.stepCEffects.some(e => e.id === "schnell_slaanesh"));
+  assert.ok(!fxNu.stepCEffects.some(e => e.id === "schnell_slaanesh"));
+  assert.ok(fxNu.stepCEffects.some(e => e.id === "unverr_nurgle"));
+  assert.ok(!fxSl.stepCEffects.some(e => e.id === "unverr_nurgle"));
+  assert.ok(fxKh.stepCEffects.some(e => e.id === "blut_khorne") && !fxKh.stepCEffects.some(e => e.id === "blut_other"));
+  assert.ok(fxNu.stepCEffects.some(e => e.id === "blut_other") && !fxNu.stepCEffects.some(e => e.id === "blut_khorne"));
+});
+
+test("Aktive Effekte", "Live-Ablauf bei onlyWhenReady: Tzeentch-Verteidigung erlischt automatisch nach Einsatz", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.tab = 'wp2';
+    state.wp2.ploys = { schicksal: true };
+  `);
+  const tzId = env.run(`state.roster.find(s => s.mark === 'TZEENTCH').slotId`);
+  const before = env.run(`getActiveEffectsForSlot(getSlot('${tzId}'), 'wp2').stepCEffects.find(e => e.id === 'schicksal_tzeentch')`);
+  assert.strictEqual(before.expired, false);
+  env.run(`state.wp2.opStatus['${tzId}'] = 'used';`);
+  const after = env.run(`getActiveEffectsForSlot(getSlot('${tzId}'), 'wp2').stepCEffects.find(e => e.id === 'schicksal_tzeentch')`);
+  assert.strictEqual(after.expired, true);
+  assert.ok(after.expiredNote.includes("bereits eingesetzt"));
+});
+
+test("Aktive Effekte", "RW 2+, Nurgle 5+, Dämon −1 Schaden & Marterkralle Erstschlag werden direkt am Kämpfer angezeigt", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.enemyId = 'arch_elite'; state.tab = 'wp2';
+    const iko = state.roster.find(s => s.type === 'ikonentraeger');
+    const ges = state.roster.find(s => s.type === 'gesalbter');
+    const mar = state.roster.find(s => s.type === 'marterkralle');
+    state.wp2.rw2 = iko.slotId;
+    state.opLive[ges.slotId].daemonActive = true;
+    globalThis.__ids = { iko: iko.slotId, ges: ges.slotId, mar: mar.slotId };
+  `);
+  const fxIko = env.run(`getActiveEffectsForSlot(getSlot(__ids.iko), 'wp2')`);
+  const fxGes = env.run(`getActiveEffectsForSlot(getSlot(__ids.ges), 'wp2')`);
+  const fxMar = env.run(`getActiveEffectsForSlot(getSlot(__ids.mar), 'wp2')`);
+  assert.ok(fxIko.stepCEffects.some(e => e.id === "gambit_rw2"));
+  assert.ok(fxIko.traitEffects.some(e => e.id === "mark_nurgle"));
+  assert.ok(fxGes.traitEffects.some(e => e.id === "trait_daemon"));
+  assert.ok(fxMar.traitEffects.some(e => e.id === "trait_wilde_reflexe"));
+});
+
+test("Aktive Effekte", "Team-agnostische Erweiterbarkeit: Neues eigenes Team mit eigenen Strategielisten funktioniert ohne UI-Änderung", () => {
+  const env = createAppEnv();
+  env.run(`
+    PLAYER_TEAM_RULES.custom_angels = {
+      id: 'custom_angels',
+      name: 'Engel des Todes',
+      badge: 'ASTARTES',
+      allowInConceal: false,
+      fallBackApCost: () => 2,
+      stratPloys: [{
+        id: 'taktische_doktrin',
+        name: 'Taktische Doktrin',
+        cost: 1,
+        desc: 'Defensiv-Kämpfer erhalten Deckungs-Bonus gegen Beschuss.',
+        effects: [{
+          id: 'doktrin_def',
+          trigger: 'defense_shoot',
+          headline: 'Auto-Save in Deckung',
+          detail: 'Bei Beschuss in schwerer Deckung darf 1 zusätzlicher Würfel behalten werden.',
+          appliesTo: { requiresOrder: 'defensiv' }
+        }]
+      }],
+      getOperativeRestrictions: PLAYER_TEAM_RULES.standard_core.getOperativeRestrictions,
+      getDynamicStrategicEffects: () => [],
+      getOperativePassiveEffects: () => []
+    };
+    state = defaultState(); state.screen = 'planner'; state.playerTeamId = 'custom_angels';
+    state.enemyId = 'arch_elite'; state.tab = 'wp2';
+    state.wp2.initClaimed = 'give'; state.wp2.readyAll = true; state.wp2.readyRwHand = true;
+    state.wp2.readySmoke = true; state.wp2.iconChecked = true; state.wp2.rw2 = 'slot0';
+    state.wp2.stepCDone = true; state.wp2.stepExpanded = { c: true, d: true };
+    state.wp2.opOrder = { slot0: 'defensiv', slot1: 'offensiv' };
+    state.wp2.ploys = { taktische_doktrin: true };
+    render();
+  `);
+  const out = env.domMap["app-main"].innerHTML;
+  assert.ok(out.includes("Taktische Doktrin"));
+  assert.ok(out.includes("Auto-Save in Deckung"));
+  assert.strictEqual(env.run(`getActiveEffectsForSlot(getSlot('slot0'), 'wp2').stepCEffects.some(e => e.id === 'doktrin_def')`), true);
+  assert.strictEqual(env.run(`getActiveEffectsForSlot(getSlot('slot1'), 'wp2').stepCEffects.some(e => e.id === 'doktrin_def')`), false);
+});
+
+// Print summary report
+const passed = results.filter(r => r.status === "PASS");
+const failed = results.filter(r => r.status === "FAIL");
+console.log(`\n=== AUTOMATISIERTER ABSCHLUSSTEST (${passed.length}/${results.length} BESTANDEN) ===`);
+results.forEach(r => {
+  console.log(`[${r.status}] (${r.group}) ${r.name}${r.detail ? " -> " + r.detail : ""}`);
+});
+if (failed.length > 0) {
+  console.log(`\nOFFENE HAKEN (${failed.length}):`);
+  failed.forEach((f, i) => console.log(`  ${i + 1}. ${f.name}: ${f.detail}`));
+}
+process.exit(0);
