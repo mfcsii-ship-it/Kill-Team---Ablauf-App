@@ -7,165 +7,337 @@
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     /* =========================================================================
-       OBSIDIAN FORGE — Dark Modern Tactical Theme (scoped to body.kt-shell)
+       CHAOS WARHAMMER — BLOOD, GORE & CORRODED BRASS THEME (body.kt-shell)
        ========================================================================= */
     body.kt-shell {
-      --background: #07090f;
-      --content: #0c101a;
-      --card: #121826;
-      --sidebar: #0a0e17;
-      --border: rgba(148, 163, 184, 0.16);
-      --card-border: rgba(148, 163, 184, 0.14);
-      --foreground: #f1f5f9;
-      --muted-foreground: #94a3b8;
-      --placeholder: #64748b;
-      --primary: #f59e0b;
-      --primary-foreground: #090b10;
-      --secondary: #1b2234;
-      --secondary-foreground: #e2e8f0;
-      --accent: #38bdf8;
-      --link: #fbbf24;
-      --success: #10b981;
-      --warning: #fbbf24;
-      --error: #f43f5e;
-      --kt-glow-primary: rgba(245, 158, 11, 0.24);
-      --kt-glow-crimson: rgba(244, 63, 94, 0.2);
-      --kt-glow-emerald: rgba(16, 185, 129, 0.2);
+      --background: #070204;
+      --content: #110609;
+      --card: #19090d;
+      --sidebar: #0c0406;
+      --border: rgba(185, 28, 28, 0.34);
+      --card-border: rgba(185, 28, 28, 0.28);
+      --foreground: #f6ede8;
+      --muted-foreground: #b89c97;
+      --placeholder: #7f6060;
+      --primary: #dc2626;
+      --primary-foreground: #fff6f2;
+      --secondary: #240e13;
+      --secondary-foreground: #f3e4dc;
+      --accent: #c084fc;
+      --link: #e5a93c;
+      --success: #34d399;
+      --warning: #e5a93c;
+      --error: #fb7185;
+      --chaos-brass: #d49635;
+      --chaos-blood-deep: #5c0a14;
+      --chaos-blood-bright: #b91c1c;
+      --kt-glow-primary: rgba(220, 38, 38, 0.38);
+      --kt-glow-crimson: rgba(185, 28, 28, 0.42);
+      --kt-glow-emerald: rgba(52, 211, 153, 0.22);
 
       color-scheme: dark;
       font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       background-color: var(--background);
       background-image:
-        radial-gradient(ellipse 68% 48% at 12% -6%, rgba(225, 29, 72, 0.14), transparent 62%),
-        radial-gradient(ellipse 60% 44% at 88% -8%, rgba(245, 158, 11, 0.11), transparent 60%),
-        radial-gradient(ellipse 70% 50% at 50% 108%, rgba(56, 189, 248, 0.06), transparent 65%),
-        radial-gradient(rgba(148, 163, 184, 0.075) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+        radial-gradient(ellipse 72% 50% at 10% -5%, rgba(185, 28, 28, 0.28), transparent 62%),
+        radial-gradient(ellipse 58% 44% at 92% 0%, rgba(153, 27, 27, 0.22), transparent 58%),
+        radial-gradient(ellipse 68% 45% at 50% 108%, rgba(126, 34, 206, 0.14), transparent 64%),
+        repeating-linear-gradient(135deg, rgba(220, 38, 38, 0.025) 0px, rgba(220, 38, 38, 0.025) 1px, transparent 1px, transparent 14px),
+        repeating-linear-gradient(45deg, rgba(212, 150, 53, 0.018) 0px, rgba(212, 150, 53, 0.018) 1px, transparent 1px, transparent 22px);
       background-attachment: fixed;
       color: var(--foreground);
+      position: relative;
+      overflow-x: hidden;
     }
 
-    /* Smooth glassmorphic polish for main panels & header */
+    body.kt-shell ::selection {
+      background: rgba(220, 38, 38, 0.62);
+      color: #fff6f2;
+    }
+
+    /* Fixed Grimdark Chaos Backdrop Layer (Eight-Pointed Star + Blood & Gore Splatters) */
+    .chaos-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .chaos-bg-star {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(860px, 128vw);
+      height: min(860px, 128vw);
+      transform: translate(-50%, -50%);
+      opacity: 0.075;
+      filter: drop-shadow(0 0 38px rgba(220, 38, 38, 0.45));
+      animation: chaosStarPulse 9s ease-in-out infinite;
+    }
+    @keyframes chaosStarPulse {
+      0%, 100% { opacity: 0.065; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      50% { opacity: 0.105; transform: translate(-50%, -50%) scale(1.03) rotate(2deg); }
+    }
+    .chaos-blood-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 118px;
+      opacity: 0.88;
+      filter: drop-shadow(0 6px 14px rgba(127, 29, 29, 0.72));
+    }
+    .chaos-splatter-tl {
+      position: fixed;
+      top: -14px;
+      left: -18px;
+      width: min(360px, 56vw);
+      height: auto;
+      opacity: 0.56;
+      filter: drop-shadow(0 4px 12px rgba(92, 10, 20, 0.8));
+    }
+    .chaos-splatter-br {
+      position: fixed;
+      bottom: -22px;
+      right: -18px;
+      width: min(410px, 64vw);
+      height: auto;
+      opacity: 0.52;
+      filter: drop-shadow(0 -4px 14px rgba(92, 10, 20, 0.8));
+    }
+    .chaos-vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 72% at 50% 46%, transparent 45%, rgba(4, 1, 2, 0.65) 100%);
+    }
+
+    /* Brutal Gothic Headings */
+    body.kt-shell h1,
+    body.kt-shell h2 {
+      font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      letter-spacing: 0.03em;
+    }
+
+    /* Forged Chaos Iron & Blood-Stained Main Panels */
     body.kt-shell header#app-header,
     body.kt-shell main > section {
-      background: linear-gradient(180deg, rgba(22, 28, 43, 0.92) 0%, rgba(15, 20, 32, 0.95) 100%);
-      border-color: rgba(148, 163, 184, 0.18);
+      position: relative;
+      background:
+        radial-gradient(ellipse 52% 28% at 0% 0%, rgba(153, 27, 27, 0.16), transparent 70%),
+        radial-gradient(ellipse 42% 26% at 100% 0%, rgba(212, 150, 53, 0.08), transparent 70%),
+        linear-gradient(180deg, rgba(28, 10, 15, 0.94) 0%, rgba(15, 6, 9, 0.97) 100%);
+      border: 1px solid rgba(185, 28, 28, 0.42);
+      border-top: 2px solid rgba(220, 38, 38, 0.72);
       box-shadow:
-        0 18px 40px -22px rgba(0, 0, 0, 0.82),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 1rem;
+        0 20px 44px -18px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(212, 150, 53, 0.14) inset,
+        0 1px 0 rgba(248, 113, 113, 0.25) inset;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 0.45rem;
     }
 
+    /* Subtle riveted brass corner accents on major sections */
+    body.kt-shell header#app-header::before,
+    body.kt-shell main > section::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(212, 150, 53, 0.09);
+      border-radius: 0.25rem;
+      pointer-events: none;
+    }
+
+    /* Hero Start Altar Card with Blood Crest */
     body.kt-shell .kt-hero-card {
       position: relative;
       overflow: hidden;
       background:
-        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12), transparent 55%),
-        radial-gradient(circle at 15% 15%, rgba(244, 63, 94, 0.1), transparent 45%),
-        linear-gradient(180deg, rgba(20, 26, 40, 0.94) 0%, rgba(11, 15, 25, 0.97) 100%);
-      border: 1px solid rgba(245, 158, 11, 0.24);
+        radial-gradient(circle at 50% -10%, rgba(220, 38, 38, 0.28), transparent 52%),
+        radial-gradient(circle at 12% 18%, rgba(153, 27, 27, 0.24), transparent 46%),
+        radial-gradient(circle at 88% 85%, rgba(212, 150, 53, 0.13), transparent 48%),
+        linear-gradient(180deg, rgba(30, 10, 15, 0.95) 0%, rgba(13, 5, 8, 0.98) 100%);
+      border: 1.5px solid rgba(220, 38, 38, 0.52);
+      border-top: 3px solid #dc2626;
+      border-radius: 0.55rem;
       box-shadow:
-        0 28px 70px -24px rgba(0, 0, 0, 0.9),
-        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-        0 1px 0 rgba(251, 191, 36, 0.25) inset;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+        0 32px 80px -22px rgba(0, 0, 0, 0.96),
+        0 0 42px -14px rgba(185, 28, 28, 0.55),
+        0 0 0 1px rgba(212, 150, 53, 0.24) inset,
+        0 2px 0 rgba(251, 113, 133, 0.32) inset;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    body.kt-shell .kt-hero-blood-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 54px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    body.kt-shell .kt-chaos-emblem-box {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(185, 28, 28, 0.32) 0%, rgba(16, 6, 9, 0.96) 72%);
+      border: 1.5px solid rgba(212, 150, 53, 0.52);
+      box-shadow:
+        0 0 28px -4px rgba(220, 38, 38, 0.58),
+        inset 0 0 18px rgba(127, 29, 29, 0.55);
+      clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
     }
 
     body.kt-shell .kt-exit-card {
       background:
-        radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.1), transparent 55%),
-        linear-gradient(180deg, rgba(20, 25, 38, 0.95) 0%, rgba(11, 15, 24, 0.98) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+        radial-gradient(circle at 50% 0%, rgba(185, 28, 28, 0.26), transparent 55%),
+        linear-gradient(180deg, rgba(28, 10, 15, 0.96) 0%, rgba(12, 5, 8, 0.99) 100%);
+      border: 1.5px solid rgba(185, 28, 28, 0.48);
+      border-top: 2px solid #dc2626;
+      border-radius: 0.5rem;
       box-shadow:
-        0 24px 60px -20px rgba(0, 0, 0, 0.88),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        0 26px 64px -20px rgba(0, 0, 0, 0.94),
+        0 0 28px -12px rgba(220, 38, 38, 0.45),
+        inset 0 1px 0 rgba(212, 150, 53, 0.2);
     }
 
     body.kt-shell .kt-setup-bar {
-      background: linear-gradient(180deg, rgba(20, 26, 40, 0.93) 0%, rgba(13, 18, 29, 0.95) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      background:
+        linear-gradient(90deg, rgba(127, 29, 29, 0.22) 0%, rgba(24, 9, 13, 0.96) 45%, rgba(24, 9, 13, 0.96) 100%);
+      border: 1px solid rgba(185, 28, 28, 0.45);
+      border-top: 2px solid rgba(220, 38, 38, 0.72);
+      border-radius: 0.45rem;
       box-shadow:
-        0 14px 36px -18px rgba(0, 0, 0, 0.8),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        0 14px 36px -16px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(212, 150, 53, 0.16);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
 
+    /* Brutal Forged Chaos Buttons (Chamfered Iron & Arterial Crimson) */
     body.kt-shell .kt-btn-primary {
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #ea580c 100%);
-      color: #090b10;
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      box-shadow: 0 8px 24px -8px rgba(245, 158, 11, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 140ms ease, box-shadow 160ms ease, filter 160ms ease;
+      position: relative;
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 52%, #6b0f1a 100%);
+      color: #fff6f2;
+      border: 1px solid rgba(229, 169, 60, 0.72);
+      border-radius: 0.25rem;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      box-shadow:
+        0 10px 28px -8px rgba(220, 38, 38, 0.72),
+        0 0 0 1px rgba(248, 113, 113, 0.25) inset,
+        0 1px 0 rgba(254, 215, 170, 0.45) inset;
+      transition: transform 130ms ease, box-shadow 160ms ease, filter 160ms ease;
     }
     body.kt-shell .kt-btn-primary:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 12px 28px -8px rgba(245, 158, 11, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      filter: brightness(1.05);
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 55%, #7f1d1d 100%);
+      box-shadow:
+        0 14px 32px -6px rgba(239, 68, 68, 0.85),
+        0 0 16px rgba(229, 169, 60, 0.3),
+        inset 0 1px 0 rgba(254, 240, 138, 0.55);
+      filter: brightness(1.06);
     }
     body.kt-shell .kt-btn-primary:active:not(:disabled) {
-      transform: translateY(0);
+      transform: translateY(1px) scale(0.99);
     }
 
     body.kt-shell .kt-btn-ghost {
-      background: rgba(15, 21, 34, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: linear-gradient(180deg, rgba(36, 14, 19, 0.9) 0%, rgba(17, 6, 9, 0.96) 100%);
+      border: 1px solid rgba(185, 28, 28, 0.42);
+      border-radius: 0.3rem;
+      clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
       color: var(--foreground);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      transition: border-color 150ms ease, background 150ms ease, transform 140ms ease;
+      box-shadow:
+        0 4px 14px -8px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(212, 150, 53, 0.18);
+      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease, transform 130ms ease;
     }
     body.kt-shell .kt-btn-ghost:hover:not(:disabled) {
-      border-color: rgba(245, 158, 11, 0.55);
-      background: rgba(24, 32, 50, 0.9);
+      border-color: rgba(229, 169, 60, 0.72);
+      background: linear-gradient(180deg, rgba(64, 16, 24, 0.95) 0%, rgba(28, 8, 13, 0.98) 100%);
+      box-shadow: 0 0 16px -4px rgba(220, 38, 38, 0.52), inset 0 1px 0 rgba(229, 169, 60, 0.32);
       transform: translateY(-1px);
     }
 
     body.kt-shell .kt-btn-danger {
-      background: rgba(244, 63, 94, 0.1);
-      border: 1px solid rgba(244, 63, 94, 0.4);
-      color: #fda4af;
-      transition: border-color 150ms ease, background 150ms ease, transform 140ms ease;
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.42) 0%, rgba(69, 10, 15, 0.65) 100%);
+      border: 1px solid rgba(244, 63, 94, 0.65);
+      border-radius: 0.25rem;
+      clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+      color: #fecdd3;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      box-shadow: inset 0 1px 0 rgba(251, 113, 133, 0.28);
+      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease, transform 130ms ease;
     }
     body.kt-shell .kt-btn-danger:hover:not(:disabled) {
-      background: rgba(244, 63, 94, 0.2);
-      border-color: rgba(244, 63, 94, 0.75);
-      color: #fecdd3;
+      background: linear-gradient(180deg, rgba(185, 28, 28, 0.62) 0%, rgba(92, 10, 20, 0.85) 100%);
+      border-color: #fb7185;
+      color: #fff1f2;
+      box-shadow: 0 0 20px -4px rgba(244, 63, 94, 0.68);
       transform: translateY(-1px);
     }
 
+    /* Global Armored Button & Tactical Control Treatment */
+    body.kt-shell button:not(.kt-btn-primary):not(.kt-btn-ghost):not(.kt-btn-danger):not(.warp-dream-skip):not(.bg-transparent) {
+      border-radius: 0.35rem;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 200, 0.06);
+      transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease, transform 120ms ease;
+    }
+    body.kt-shell button:not(.kt-btn-primary):not(.kt-btn-ghost):not(.kt-btn-danger):not(.warp-dream-skip):not(.bg-transparent):hover:not(:disabled) {
+      box-shadow: 0 0 14px -5px rgba(220, 38, 38, 0.55), inset 0 1px 0 rgba(229, 169, 60, 0.2);
+    }
+    body.kt-shell button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    body.kt-shell .tab-btn {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
     body.kt-shell .kt-tile {
-      background: rgba(12, 16, 26, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      background: linear-gradient(180deg, rgba(28, 11, 16, 0.92) 0%, rgba(15, 6, 9, 0.97) 100%);
+      border: 1px solid rgba(185, 28, 28, 0.34);
+      border-radius: 0.4rem;
+      box-shadow:
+        inset 0 1px 0 rgba(212, 150, 53, 0.16),
+        0 6px 18px -12px rgba(0, 0, 0, 0.9);
       transition: border-color 150ms ease, background 150ms ease, box-shadow 160ms ease;
     }
     body.kt-shell .kt-tile:hover {
-      border-color: rgba(245, 158, 11, 0.4);
+      border-color: rgba(229, 169, 60, 0.65);
+      box-shadow: 0 0 16px -6px rgba(220, 38, 38, 0.48), inset 0 1px 0 rgba(229, 169, 60, 0.24);
     }
 
+    /* Molten Blood & Corroded Brass Title Gradient */
     body.kt-shell .kt-title-grad {
-      background: linear-gradient(120deg, #f8fafc 15%, #fde68a 60%, #f59e0b 100%);
+      background: linear-gradient(180deg, #fff4ea 0%, #f5c26b 42%, #dc2626 78%, #881337 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(220, 38, 38, 0.62));
+      letter-spacing: 0.1em;
     }
 
     body.kt-shell .kt-pulse-dot {
       width: 8px;
       height: 8px;
       border-radius: 9999px;
-      background: var(--success);
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
-      animation: ktPulse 2.2s infinite;
+      background: #dc2626;
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.8);
+      animation: ktPulse 2s infinite;
     }
     @keyframes ktPulse {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
-      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.78); }
+      70% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
 
     @keyframes ktFadeUp {
@@ -180,28 +352,31 @@
     body.kt-shell input,
     body.kt-shell textarea {
       color-scheme: dark;
+      border-radius: 0.35rem;
     }
     body.kt-shell select option {
-      background-color: #0e1421;
-      color: #f1f5f9;
+      background-color: #16080c;
+      color: #f6ede8;
     }
 
-    /* Active Effects Board & Operative Effect Boxes (Step D) */
+    /* Active Effects Board & Operative Effect Boxes (Step D — Blood & Brass) */
     body.kt-shell .kt-effects-board {
       background:
-        radial-gradient(ellipse 65% 80% at 0% 0%, rgba(244, 63, 94, 0.14), transparent 60%),
-        radial-gradient(ellipse 60% 80% at 100% 0%, rgba(245, 158, 11, 0.12), transparent 60%),
-        linear-gradient(180deg, rgba(18, 24, 38, 0.96) 0%, rgba(11, 15, 25, 0.98) 100%);
-      border: 1.5px solid rgba(245, 158, 11, 0.45);
-      box-shadow: 0 12px 28px -16px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        radial-gradient(ellipse 65% 80% at 0% 0%, rgba(220, 38, 38, 0.22), transparent 62%),
+        radial-gradient(ellipse 60% 80% at 100% 0%, rgba(212, 150, 53, 0.14), transparent 62%),
+        linear-gradient(180deg, rgba(28, 10, 15, 0.96) 0%, rgba(14, 5, 8, 0.98) 100%);
+      border: 1.5px solid rgba(220, 38, 38, 0.62);
+      border-radius: 0.45rem;
+      box-shadow: 0 14px 32px -14px rgba(185, 28, 28, 0.52), inset 0 1px 0 rgba(229, 169, 60, 0.22);
     }
     body.kt-shell .kt-op-effects-box {
-      background: linear-gradient(180deg, rgba(16, 22, 36, 0.95) 0%, rgba(10, 14, 23, 0.98) 100%);
-      border: 1.5px solid rgba(245, 158, 11, 0.42);
-      box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.14);
+      background: linear-gradient(180deg, rgba(26, 9, 14, 0.96) 0%, rgba(13, 5, 8, 0.98) 100%);
+      border: 1.5px solid rgba(220, 38, 38, 0.48);
+      border-radius: 0.4rem;
+      box-shadow: inset 0 1px 0 rgba(229, 169, 60, 0.18);
     }
     body.kt-shell .kt-op-effects-box.kt-op-effects-passive-only {
-      border-color: rgba(148, 163, 184, 0.24);
+      border-color: rgba(185, 28, 28, 0.28);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
     body.kt-shell .kt-eff-card {
@@ -209,64 +384,64 @@
       border-left-style: solid;
     }
     body.kt-shell .kt-eff-def-shoot {
-      border-color: rgba(244, 63, 94, 0.38);
-      border-left-color: #f43f5e;
-      background: rgba(244, 63, 94, 0.11);
+      border-color: rgba(244, 63, 94, 0.42);
+      border-left-color: #e11d48;
+      background: rgba(190, 18, 60, 0.16);
     }
     body.kt-shell .kt-eff-def-shoot .kt-eff-tag {
-      background: rgba(244, 63, 94, 0.22);
+      background: rgba(225, 29, 72, 0.26);
       color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.55);
+      border-color: rgba(244, 63, 94, 0.6);
     }
     body.kt-shell .kt-eff-def-melee {
-      border-color: rgba(245, 158, 11, 0.38);
-      border-left-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.11);
+      border-color: rgba(229, 169, 60, 0.42);
+      border-left-color: #e5a93c;
+      background: rgba(217, 119, 6, 0.14);
     }
     body.kt-shell .kt-eff-def-melee .kt-eff-tag {
-      background: rgba(245, 158, 11, 0.22);
+      background: rgba(217, 119, 6, 0.24);
       color: #fde68a;
-      border-color: rgba(245, 158, 11, 0.55);
+      border-color: rgba(229, 169, 60, 0.6);
     }
     body.kt-shell .kt-eff-def-any {
-      border-color: rgba(16, 185, 129, 0.38);
+      border-color: rgba(52, 211, 153, 0.4);
       border-left-color: #10b981;
-      background: rgba(16, 185, 129, 0.11);
+      background: rgba(16, 185, 129, 0.12);
     }
     body.kt-shell .kt-eff-def-any .kt-eff-tag {
       background: rgba(16, 185, 129, 0.22);
       color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.55);
+      border-color: rgba(52, 211, 153, 0.55);
     }
     body.kt-shell .kt-eff-atk-shoot {
-      border-color: rgba(56, 189, 248, 0.36);
-      border-left-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(192, 132, 252, 0.4);
+      border-left-color: #c084fc;
+      background: rgba(147, 51, 234, 0.14);
     }
     body.kt-shell .kt-eff-atk-shoot .kt-eff-tag {
-      background: rgba(56, 189, 248, 0.2);
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(147, 51, 234, 0.24);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.55);
     }
     body.kt-shell .kt-eff-atk-melee {
-      border-color: rgba(251, 146, 60, 0.38);
-      border-left-color: #fb923c;
-      background: rgba(251, 146, 60, 0.11);
+      border-color: rgba(239, 68, 68, 0.48);
+      border-left-color: #dc2626;
+      background: rgba(185, 28, 28, 0.18);
     }
     body.kt-shell .kt-eff-atk-melee .kt-eff-tag {
-      background: rgba(251, 146, 60, 0.22);
-      color: #fed7aa;
-      border-color: rgba(251, 146, 60, 0.55);
+      background: rgba(220, 38, 38, 0.28);
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.62);
     }
     body.kt-shell .kt-eff-passive {
-      border-color: rgba(167, 139, 250, 0.36);
-      border-left-color: #a78bfa;
-      background: rgba(167, 139, 250, 0.1);
+      border-color: rgba(192, 132, 252, 0.36);
+      border-left-color: #a855f7;
+      background: rgba(168, 85, 247, 0.12);
     }
     body.kt-shell .kt-eff-passive .kt-eff-tag {
-      background: rgba(167, 139, 250, 0.2);
-      color: #ddd6fe;
-      border-color: rgba(167, 139, 250, 0.5);
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.52);
     }
     body.kt-shell .kt-eff-expired {
       opacity: 0.52;
@@ -289,24 +464,37 @@
     }
     body.kt-shell details.kt-fold[open] > summary .kt-chev {
       transform: rotate(90deg);
-      color: var(--primary);
+      color: var(--warning);
     }
 
     .tab-scroll { scrollbar-width: none; -ms-overflow-style: none; }
     .tab-scroll::-webkit-scrollbar { display: none; }
     .mono-num { font-variant-numeric: tabular-nums; }
     button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
-      outline: 2px solid var(--primary);
+      outline: 2px solid var(--warning);
       outline-offset: 2px;
     }
     .sticky-hud {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(10, 14, 23, 0.88);
+      background: linear-gradient(180deg, rgba(22, 6, 10, 0.94) 0%, rgba(12, 4, 7, 0.92) 100%);
+      border-bottom: 1.5px solid rgba(220, 38, 38, 0.55);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 8px 26px -10px rgba(185, 28, 28, 0.65);
+    }
+
+    /* Grimdark Chaos Scrollbar */
+    body.kt-shell::-webkit-scrollbar { width: 9px; height: 9px; }
+    body.kt-shell::-webkit-scrollbar-track { background: #090305; }
+    body.kt-shell::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #991b1b, #5c0a14);
+      border: 1px solid rgba(229, 169, 60, 0.3);
+      border-radius: 3px;
+    }
+    body.kt-shell::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #dc2626, #7f1d1d);
     }
 
     /* Offline fallback layout (only activates if Tailwind CDN could not be loaded) */
@@ -556,6 +744,83 @@
   </style>
 </head>
 <body class="kt-shell bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- Grimdark Chaos Background Layer: Eight-Pointed Star, Blood Drips & Arterial Splatters -->
+  <div id="chaos-bg-layer" class="chaos-bg-layer" aria-hidden="true">
+    <!-- Giant Etched Eight-Pointed Chaos Star -->
+    <svg class="chaos-bg-star" viewBox="0 0 400 400" fill="none">
+      <defs>
+        <linearGradient id="chaosStarGrad" x1="0" y1="0" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#dc2626" />
+          <stop offset="50%" stop-color="#991b1b" />
+          <stop offset="100%" stop-color="#d49635" />
+        </linearGradient>
+      </defs>
+      <circle cx="200" cy="200" r="118" stroke="url(#chaosStarGrad)" stroke-width="6" />
+      <circle cx="200" cy="200" r="102" stroke="#dc2626" stroke-width="2" stroke-dasharray="10 6" />
+      <circle cx="200" cy="200" r="56" stroke="#d49635" stroke-width="3" opacity="0.8" />
+      <!-- 4 Cardinal Chaos Arrows -->
+      <path d="M200 10 L218 68 L207 56 L207 148 L193 148 L193 56 L182 68 Z" fill="url(#chaosStarGrad)" />
+      <path d="M200 390 L218 332 L207 344 L207 252 L193 252 L193 344 L182 332 Z" fill="url(#chaosStarGrad)" />
+      <path d="M10 200 L68 182 L56 193 L148 193 L148 207 L56 207 L68 218 Z" fill="url(#chaosStarGrad)" />
+      <path d="M390 200 L332 182 L344 193 L252 193 L252 207 L344 207 L332 218 Z" fill="url(#chaosStarGrad)" />
+      <!-- 4 Diagonal Chaos Arrows -->
+      <path d="M58 58 L112 86 L97 89 L164 156 L156 164 L89 97 L86 112 Z" fill="#b91c1c" />
+      <path d="M342 58 L314 112 L311 97 L244 164 L236 156 L303 89 L288 86 Z" fill="#b91c1c" />
+      <path d="M58 342 L86 288 L89 303 L156 236 L164 244 L97 311 L112 314 Z" fill="#b91c1c" />
+      <path d="M342 342 L288 314 L303 311 L236 244 L244 236 L311 303 L314 288 Z" fill="#b91c1c" />
+    </svg>
+
+    <!-- Top Dripping Gore & Blood Edge -->
+    <svg class="chaos-blood-top" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="bloodDripGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#450a0a" />
+          <stop offset="48%" stop-color="#991b1b" />
+          <stop offset="100%" stop-color="#dc2626" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#bloodDripGrad)" d="M0,0 L1440,0 L1440,18 C1412,20 1404,44 1396,44 C1388,44 1384,18 1356,16 C1318,14 1308,68 1298,68 C1288,68 1284,22 1252,18 C1202,12 1188,36 1178,36 C1168,36 1164,14 1120,12 C1060,10 1044,88 1034,88 C1024,88 1020,24 988,16 C930,10 912,48 902,48 C892,48 886,14 832,12 C765,10 746,32 736,32 C726,32 722,12 668,12 C608,12 590,62 580,62 C570,62 566,18 522,14 C462,10 442,96 432,96 C422,96 416,22 374,16 C318,10 302,42 292,42 C282,42 276,16 220,14 C160,12 146,74 136,74 C126,74 122,22 86,18 C52,14 38,46 28,46 C18,46 14,22 0,20 Z" />
+      <circle cx="432" cy="108" r="4.5" fill="#dc2626" />
+      <circle cx="1034" cy="102" r="4" fill="#b91c1c" />
+      <circle cx="136" cy="88" r="3.5" fill="#dc2626" />
+      <circle cx="1298" cy="82" r="3.5" fill="#b91c1c" />
+      <circle cx="580" cy="76" r="3" fill="#dc2626" />
+    </svg>
+
+    <!-- Top-Left Arterial Blood Splatter -->
+    <svg class="chaos-splatter-tl" viewBox="0 0 320 260" fill="none">
+      <path fill="#7f1d1d" d="M22,18 C64,12 108,34 114,68 C120,98 86,118 96,144 C104,164 68,176 54,154 C42,136 16,142 6,118 C-4,94 8,32 22,18 Z" />
+      <path fill="#991b1b" d="M126,44 C144,38 164,52 158,68 C152,82 132,78 122,64 C116,56 118,46 126,44 Z" />
+      <path fill="#b91c1c" d="M98,162 C110,158 118,174 112,188 C106,202 92,196 90,180 C88,170 92,164 98,162 Z" />
+      <circle cx="182" cy="36" r="7" fill="#991b1b" />
+      <circle cx="212" cy="58" r="4.5" fill="#dc2626" />
+      <circle cx="164" cy="96" r="6" fill="#7f1d1d" />
+      <circle cx="196" cy="118" r="3.5" fill="#b91c1c" />
+      <circle cx="136" cy="142" r="5" fill="#dc2626" />
+      <circle cx="72" cy="212" r="6.5" fill="#7f1d1d" />
+      <circle cx="116" cy="224" r="3.5" fill="#b91c1c" />
+      <circle cx="244" cy="84" r="2.8" fill="#991b1b" />
+      <path fill="#5c0a14" d="M44,150 C48,150 52,188 47,208 C42,226 36,202 39,178 Z" />
+    </svg>
+
+    <!-- Bottom-Right Gore & Blood Spray -->
+    <svg class="chaos-splatter-br" viewBox="0 0 360 280" fill="none">
+      <path fill="#7f1d1d" d="M332,262 C276,268 228,242 222,204 C216,170 258,152 248,124 C238,98 282,84 298,110 C312,132 342,126 354,154 C366,184 352,248 332,262 Z" />
+      <path fill="#991b1b" d="M214,228 C192,236 170,220 176,202 C182,186 206,192 216,208 C222,216 220,224 214,228 Z" />
+      <path fill="#b91c1c" d="M254,96 C242,102 232,84 240,70 C248,56 264,62 266,78 C268,88 262,94 254,96 Z" />
+      <circle cx="152" cy="236" r="8" fill="#991b1b" />
+      <circle cx="118" cy="212" r="5" fill="#dc2626" />
+      <circle cx="182" cy="166" r="6.5" fill="#7f1d1d" />
+      <circle cx="144" cy="144" r="3.8" fill="#b91c1c" />
+      <circle cx="212" cy="128" r="5.5" fill="#dc2626" />
+      <circle cx="288" cy="48" r="6" fill="#7f1d1d" />
+      <circle cx="232" cy="42" r="3.5" fill="#b91c1c" />
+      <circle cx="96" cy="184" r="3" fill="#991b1b" />
+    </svg>
+
+    <div class="chaos-vignette"></div>
+  </div>
+
   <!-- Transparent Warp-Dream Intro Sequence Overlay (~4.0s on Start) -->
   <div id="warp-dream-overlay" class="warp-dream-overlay" aria-hidden="true" role="dialog" aria-label="Warhammer Kriegs-Traumsequenz">
     <div class="warp-dream-backdrop"></div>
@@ -589,7 +854,7 @@
     </div>
   </div>
 
-  <div class="max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-4">
+  <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-4">
     <!-- Dismissible App Notice / Warning / Error Banner -->
     <div id="app-notice" role="alert" class="hidden rounded-xl border px-3.5 py-2.5 bg-[var(--card)] flex items-center justify-between gap-3 text-xs shadow-lg">
       <div id="app-notice-text" class="font-semibold text-[var(--foreground)] min-w-0"></div>
@@ -4561,53 +4826,83 @@
 
       return `
         <div class="kt-fade-in max-w-3xl mx-auto py-4 sm:py-10 space-y-5">
-          <div class="kt-hero-card rounded-3xl p-6 sm:p-10 text-center space-y-6">
+          <div class="kt-hero-card p-6 sm:p-10 text-center space-y-6">
+            <!-- Dripping Arterial Blood Crest along top edge of Hero Card -->
+            <svg class="kt-hero-blood-strip" viewBox="0 0 800 56" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="heroBloodGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7f1d1d" />
+                  <stop offset="65%" stop-color="#b91c1c" />
+                  <stop offset="100%" stop-color="#ef4444" />
+                </linearGradient>
+              </defs>
+              <path fill="url(#heroBloodGrad)" d="M0,0 L800,0 L800,10 C772,11 762,28 756,28 C750,28 746,12 718,10 C678,8 668,42 662,42 C656,42 652,14 612,10 C556,7 540,22 534,22 C528,22 522,8 470,8 C428,8 418,48 412,48 C406,48 400,12 356,9 C308,7 294,26 288,26 C282,26 276,9 224,9 C174,9 162,40 156,40 C150,40 144,12 96,10 C56,8 44,24 38,24 C32,24 26,11 0,10 Z" />
+              <circle cx="412" cy="53" r="2.6" fill="#ef4444" />
+              <circle cx="662" cy="49" r="2.3" fill="#dc2626" />
+              <circle cx="156" cy="47" r="2.3" fill="#dc2626" />
+            </svg>
+
             <!-- Top Status Pill -->
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--muted-foreground)]">
+            <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-xs font-bold tracking-wider uppercase text-[var(--muted-foreground)]">
               <span class="kt-pulse-dot" aria-hidden="true"></span>
               <span>KILL TEAM 3. EDITION • APPROVED OPS 2024–2026 • OFFLINE-BEREIT</span>
             </div>
 
-            <!-- Custom Modern Chaos Command Reticle SVG -->
-            <div class="flex justify-center">
-              <div class="w-20 h-20 rounded-2xl border border-[var(--border)] bg-[var(--content)] flex items-center justify-center shadow-lg">
-                <svg viewBox="0 0 80 80" width="58" height="58" fill="none" aria-hidden="true">
+            <!-- Brutal Eight-Pointed Chaos Star & Horned Chaos Skull Emblem -->
+            <div class="relative z-10 flex justify-center">
+              <div class="kt-chaos-emblem-box w-24 h-24 flex items-center justify-center">
+                <svg viewBox="0 0 96 96" width="76" height="76" fill="none" aria-hidden="true">
                   <defs>
-                    <linearGradient id="ktEmblemGrad" x1="8" y1="8" x2="72" y2="72" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#fbbf24" />
-                      <stop offset="55%" stop-color="#f59e0b" />
-                      <stop offset="100%" stop-color="#f43f5e" />
+                    <linearGradient id="ktEmblemGrad" x1="8" y1="8" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#f5c26b" />
+                      <stop offset="48%" stop-color="#dc2626" />
+                      <stop offset="100%" stop-color="#7f1d1d" />
                     </linearGradient>
                   </defs>
-                  <circle cx="40" cy="40" r="29" stroke="url(#ktEmblemGrad)" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.7" />
-                  <circle cx="40" cy="40" r="18" stroke="#f59e0b" stroke-width="1.5" opacity="0.9" />
-                  <path d="M40 6 L44 21 L40 17 L36 21 Z M40 74 L44 59 L40 63 L36 59 Z M6 40 L21 36 L17 40 L21 44 Z M74 40 L59 36 L63 40 L59 44 Z" fill="url(#ktEmblemGrad)" />
-                  <path d="M16 16 L28 24 L24 24 L24 28 Z M64 16 L52 24 L56 24 L56 28 Z M16 64 L28 56 L24 56 L24 52 Z M64 64 L52 56 L56 56 L56 52 Z" fill="#f43f5e" opacity="0.88" />
-                  <polygon points="40,28 50,40 40,52 30,40" stroke="#fbbf24" stroke-width="2" fill="rgba(245,158,11,0.16)" />
-                  <circle cx="40" cy="40" r="4" fill="#fbbf24" />
+                  <!-- Outer Chaos Ring & 8 Spiked Arrows -->
+                  <circle cx="48" cy="48" r="28" stroke="#d49635" stroke-width="2" opacity="0.85" />
+                  <circle cx="48" cy="48" r="23" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.9" />
+                  <path d="M48 3 L53 19 L48 15 L43 19 Z M48 93 L53 77 L48 81 L43 77 Z M3 48 L19 43 L15 48 L19 53 Z M93 48 L77 43 L81 48 L77 53 Z" fill="url(#ktEmblemGrad)" />
+                  <path d="M15 15 L29 23 L24 24 L23 29 Z M81 15 L67 23 L72 24 L73 29 Z M15 81 L29 73 L24 72 L23 67 Z M81 81 L67 73 L72 72 L73 67 Z" fill="#dc2626" />
+                  <!-- Stylized Horned Grimdark Skull -->
+                  <path d="M36 36 C30 27 28 21 32 18 C32 23 36 27 40 31 Z" fill="#e5a93c" />
+                  <path d="M60 36 C66 27 68 21 64 18 C64 23 60 27 56 31 Z" fill="#e5a93c" />
+                  <path d="M34 44 C34 34 40 29 48 29 C56 29 62 34 62 44 C62 50 58 54 56 57 L56 64 L52 64 L52 60 L49.5 60 L49.5 64 L46.5 64 L46.5 60 L44 60 L44 64 L40 64 L40 57 C38 54 34 50 34 44 Z" fill="#f3e4dc" stroke="#5c0a14" stroke-width="1.5" />
+                  <!-- Glowing Arterial Eye Sockets & Nasal Cavity -->
+                  <path d="M38 44 L45 46 L43 50 L38 48 Z" fill="#dc2626" />
+                  <path d="M58 44 L51 46 L53 50 L58 48 Z" fill="#dc2626" />
+                  <circle cx="41.5" cy="46.8" r="1.3" fill="#fde68a" />
+                  <circle cx="54.5" cy="46.8" r="1.3" fill="#fde68a" />
+                  <path d="M48 50 L50.5 55 L45.5 55 Z" fill="#450a0a" />
+                  <!-- Subtle Blood Streaks below Skull -->
+                  <path d="M41 64 C41 69 42.5 72 41 75 C39.5 72 40 68 41 64 Z" fill="#dc2626" />
+                  <path d="M54 64 C54 68 55.2 70.5 54 73 C52.8 70.5 53.2 67 54 64 Z" fill="#b91c1c" />
                 </svg>
               </div>
             </div>
 
             <!-- Title & Lead -->
-            <div class="space-y-1.5">
-              <div class="text-xs font-bold uppercase tracking-[0.22em] text-[var(--primary)]">
-                Kill Team • Chaos Space Marines
+            <div class="relative z-10 space-y-1.5">
+              <div class="text-xs font-extrabold uppercase tracking-[0.26em] text-[var(--warning)]">
+                ⚔ Kill Team • Chaos Space Marines ⚔
               </div>
-              <h1 class="kt-title-grad text-3xl sm:text-5xl font-black tracking-tight">
+              <h1 class="kt-title-grad text-4xl sm:text-6xl font-black tracking-wider">
                 LEGIONEN
               </h1>
-              <p class="text-sm text-[var(--muted-foreground)] font-medium">
+              <p class="text-sm text-[var(--foreground)] font-semibold">
                 Taktischer Tisch-Ablaufplan &amp; Gefechts-Assistent
+              </p>
+              <p class="text-xs font-bold uppercase tracking-[0.2em] text-[var(--error)] opacity-90 pt-0.5">
+                Blut für den Blutgott • Tod dem Falschen Imperator
               </p>
             </div>
 
             <!-- Resume Active Match Card (only shown when progress exists) -->
             ${hasProgress ? `
-              <div class="text-left p-3.5 rounded-2xl border border-[var(--success)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-3 max-w-xl mx-auto">
+              <div class="relative z-10 text-left p-3.5 rounded border border-[var(--success)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-3 max-w-xl mx-auto">
                 <div class="min-w-0 space-y-0.5">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-full text-xs font-bold border border-[var(--success)] text-[var(--success)]">Aktive Partie</span>
+                    <span class="px-2 py-0.5 rounded text-xs font-bold border border-[var(--success)] text-[var(--success)]">Aktive Partie</span>
                     <span class="text-xs font-bold text-[var(--foreground)] truncate">${opp ? esc(opp.nameDe) : "Gegner offen"}</span>
                   </div>
                   <div class="text-xs text-[var(--muted-foreground)] mono-num">
@@ -4615,31 +4910,31 @@
                   </div>
                 </div>
                 <button id="btn-start-resume" type="button"
-                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-[var(--success)] text-[var(--success)] bg-[var(--card)] hover:opacity-90 cursor-pointer shrink-0">
+                  class="px-3.5 py-1.5 rounded text-xs font-bold border border-[var(--success)] text-[var(--success)] bg-[var(--card)] hover:opacity-90 cursor-pointer shrink-0">
                   ▶ Fortsetzen
                 </button>
               </div>
             ` : ""}
 
             <!-- Primary Start / Exit Buttons -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1 max-w-md mx-auto">
+            <div class="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1 max-w-md mx-auto">
               <button id="btn-start-app" type="button"
-                class="kt-btn-primary flex-1 px-6 py-3.5 rounded-xl text-sm sm:text-base font-extrabold tracking-wide cursor-pointer">
+                class="kt-btn-primary flex-1 px-6 py-3.5 text-sm sm:text-base font-black cursor-pointer">
                 ▶ Programm starten
               </button>
               <button id="btn-exit-app" type="button"
-                class="kt-btn-danger sm:w-40 px-5 py-3.5 rounded-xl text-sm font-bold cursor-pointer">
+                class="kt-btn-danger sm:w-40 px-5 py-3.5 text-sm font-bold cursor-pointer">
                 ✕ Beenden
               </button>
             </div>
 
             <!-- Compact 3-Stage Pill Strip -->
-            <div class="flex flex-wrap items-center justify-center gap-2 pt-4 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
-              <span class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)]"><strong class="text-[var(--primary)]">01</strong> Voreinstellungen</span>
-              <span>→</span>
-              <span class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)]"><strong class="text-[var(--accent)]">02</strong> Ablaufplaner WP 1–4</span>
-              <span>→</span>
-              <span class="px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)]"><strong class="text-[var(--success)]">03</strong> 21-SP Auswertung</span>
+            <div class="relative z-10 flex flex-wrap items-center justify-center gap-2 pt-4 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+              <span class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]"><strong class="text-[var(--warning)]">01</strong> Voreinstellungen</span>
+              <span class="text-[var(--error)]">⚔</span>
+              <span class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]"><strong class="text-[var(--error)]">02</strong> Ablaufplaner WP 1–4</span>
+              <span class="text-[var(--error)]">⚔</span>
+              <span class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)]"><strong class="text-[var(--success)]">03</strong> 21-SP Auswertung</span>
             </div>
 
             <!-- Subtle Bottom Utilities -->
