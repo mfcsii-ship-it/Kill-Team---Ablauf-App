@@ -56,7 +56,7 @@ function createAppEnv(opts = {}) {
     "app-notice", "app-notice-text", "btn-notice-close", "app-header",
     "btn-open-setup", "btn-open-start", "btn-header-exit",
     "hud-pack-subtitle", "hud-map-label", "hud-enemy-name", "hud-bp-box", "hud-bp-label", "hud-bp",
-    "hud-tacop-label", "tacop-select", "hud-summary-btn", "hud-sp-breakdown", "hud-sp",
+    "hud-tacop-box", "hud-tacop-label", "hud-tacop-value", "hud-summary-btn", "hud-sp-breakdown", "hud-sp",
     "hud-custom-badge", "hud-rw-box", "hud-rw-label", "hud-rw-value", "hud-consumables",
     "app-main", "hud-enemy-btn", "bp-inc", "bp-dec", "sp-inc", "sp-dec",
     "btn-reset-ask", "reset-confirm", "btn-reset-no", "btn-reset-yes"
@@ -841,6 +841,18 @@ test("Kernfunktionen", "Klickbare Gegenmaßnahmen & Granaten aktivieren Gegenm.-
   assert.strictEqual(env.run(`getAvailableCounteractions(getSlot('slot3'), 'wp2').allConsumablesDepleted`), true, "Alle Granaten weg → allConsumablesDepleted muss true sein");
   assert.ok(env.domMap["app-main"].innerHTML.includes('data-depleted="1"'), "Granaten-Bereich unter den Kriegern muss als komplett ausgegraut markiert sein");
   assert.ok(env.domMap["app-main"].innerHTML.includes("Alle verbraucht (0 übrig)"), "Hinweis 'Alle verbraucht (0 übrig)' fehlt");
+});
+
+test("App-Flow", "Tac Op im Ablaufplaner-HUD ist schreibgeschützt (kein Dropdown) und zeigt die in Voreinstellungen gewählte Tac Op", () => {
+  assert.ok(!html.includes('id="tacop-select"'), "Im Ablaufplaner-HUD darf kein <select id=\"tacop-select\"> mehr vorhanden sein");
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.tab = 'wp1';
+    state.tacOp = 'blutriten_26'; state.primaryOp = 'tac';
+    render();
+  `);
+  assert.strictEqual(env.domMap["hud-tacop-value"].textContent, "Blutriten (Blood Rites)");
+  assert.ok(env.domMap["hud-tacop-label"].textContent.includes("Seek & Destroy"), "Archetyp muss im HUD-Label stehen");
 });
 
 // Print summary report

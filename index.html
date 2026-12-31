@@ -462,12 +462,10 @@
           </div>
         </div>
 
-        <!-- Tac Op Selector -->
-        <div class="kt-tile flex flex-col justify-center px-3 py-2.5 rounded-xl min-w-0">
-          <label for="tacop-select" class="text-xs text-[var(--muted-foreground)]" id="hud-tacop-label">Tac Op (AO 2026)</label>
-          <select id="tacop-select"
-            class="mt-0.5 w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs font-semibold text-[var(--foreground)]">
-          </select>
+        <!-- Selected Tac Op (locked during match per Kill Team 3rd Ed. rules) -->
+        <div id="hud-tacop-box" class="kt-tile flex flex-col justify-center px-3 py-2.5 rounded-xl min-w-0" title="In den Voreinstellungen gewählt — während des Spiels fixiert">
+          <div class="text-xs text-[var(--muted-foreground)] truncate" id="hud-tacop-label">Tac Op (AO 2026)</div>
+          <div id="hud-tacop-value" class="text-sm font-bold truncate text-[var(--foreground)] mt-0.5">—</div>
         </div>
 
         <!-- Live Total SP Counter (Crit + Kill + Tac + Primary) -->
@@ -4910,20 +4908,19 @@
       if (state.rosterCustomized) cb.classList.remove("hidden");
       else cb.classList.add("hidden");
 
-      // Pack-filtered Tac Op Select with ★ / ☆ markers
-      const tacLbl = document.getElementById("hud-tacop-label");
-      if (tacLbl) tacLbl.textContent = `Tac Op (${pk.short})`;
-      const rec = state.enemyId ? computeRecommendation(state.enemyId, state.mapType, state.missionPack) : null;
+      // Read-only Selected Tac Op display (chosen in Voreinstellungen, fixed during battle)
       const packTacOps = getPackTacOps(state.missionPack);
-      const sel = document.getElementById("tacop-select");
-      sel.innerHTML = packTacOps.map(to => {
-        const star = rec ? (rec.tacOp === to.id ? "★ " : rec.tacOpAlt === to.id ? "☆ " : "") : "";
-        return `<option value="${to.id}">${esc(star + to.label)}</option>`;
-      }).join("");
       if (!packTacOps.some(to => to.id === state.tacOp) && packTacOps.length) {
         state.tacOp = packTacOps[0].id;
       }
-      sel.value = state.tacOp;
+      const activeTac = TACOPS[state.tacOp] || packTacOps[0];
+      const tacLbl = document.getElementById("hud-tacop-label");
+      if (tacLbl) tacLbl.textContent = `Tac Op • ${activeTac ? activeTac.archetype : pk.short}${state.primaryOp === "tac" ? " ★" : ""}`;
+      const tacVal = document.getElementById("hud-tacop-value");
+      if (tacVal && activeTac) {
+        tacVal.textContent = activeTac.name;
+        tacVal.title = `${activeTac.name} — ${activeTac.tip}`;
+      }
 
       // Dynamic RW 2+ / Team Badge
       const rwBox = document.getElementById("hud-rw-box");
@@ -8245,12 +8242,6 @@
     document.getElementById("bp-dec").addEventListener("click", () => { state.bp = Math.max(0, state.bp - 1); render(); });
     document.getElementById("sp-inc").addEventListener("click", () => { state.sp = Math.min(6, state.sp + 1); syncSpWithTaskTrackers(); render(); });
     document.getElementById("sp-dec").addEventListener("click", () => { state.sp = Math.max(0, state.sp - 1); syncSpWithTaskTrackers(); render(); });
-    document.getElementById("tacop-select").addEventListener("change", (e) => {
-      if (TACOPS[e.target.value]) {
-        state.tacOp = e.target.value;
-        render();
-      }
-    });
 
     const resetAsk = document.getElementById("btn-reset-ask");
     const resetConfirm = document.getElementById("reset-confirm");
