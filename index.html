@@ -371,7 +371,7 @@
         <span id="mini-wp" class="px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold mono-num tracking-wide">WP 1</span>
         <span id="mini-bp" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] font-bold mono-num">2 BP</span>
         <span id="mini-sp" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] font-bold mono-num">0 / 21 SP</span>
-        <span id="mini-rw" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] font-semibold truncate">RW 2+: —</span>
+        <span id="mini-rw" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] font-semibold truncate max-w-[140px] sm:max-w-none">RW 2+: —</span>
         <span id="mini-enemies" class="text-[var(--muted-foreground)] mono-num">Feinde: —</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -5086,7 +5086,7 @@
       const bps = state.roster.map(s => {
         const ws = getWeaponsForSlot(s, activeWp);
         const top = ws.slice(0, 2).map(w => `${w.name}: ${calcBreakpointText(w, opp.wounds)}`).join(" | ");
-        return `<div class="flex flex-wrap justify-between gap-1 py-1 border-b border-[var(--border)] last:border-b-0 text-xs">
+        return `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 py-1.5 border-b border-[var(--border)] last:border-b-0 text-xs">
           <span class="font-semibold">${esc(OP_TYPES[s.type].name)} <span class="text-[var(--muted-foreground)]">(${esc(s.mark)})</span></span>
           <span class="mono-num text-[var(--muted-foreground)]">${esc(top)}</span>
         </div>`;
@@ -5095,24 +5095,28 @@
       return `
         <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
           <button type="button" data-toggle-enemy-bar="1"
-            class="w-full px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer hover:opacity-90 transition">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs min-w-0">
-              <span class="font-bold text-sm text-[var(--foreground)]">${esc(opp.nameDe)}</span>
-              <span class="px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${esc(opp.models)} Mod. • ${esc(opp.woundsLabel)}</span>
+            class="w-full px-3 sm:px-3.5 py-2.5 flex flex-col gap-1.5 text-left cursor-pointer hover:opacity-90 transition">
+            <div class="w-full flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="font-bold text-sm text-[var(--foreground)]">${esc(opp.nameDe)}</span>
+                <span class="px-1.5 py-0.5 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)] shrink-0">${esc(opp.models)} Mod. • ${esc(opp.woundsLabel)}</span>
+              </div>
+              <span class="text-xs font-semibold text-[var(--primary)] shrink-0">
+                ${state.enemyBarOpen ? "Breakpoints ▲" : "Breakpoints & Konter ▼"}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
               <span class="text-[var(--error)] font-medium">Gefahr: ${esc(opp.danger)}</span>
               <span class="text-[var(--success)] font-medium">Ziel #1: ${esc(opp.priorityTarget)}</span>
             </div>
-            <span class="text-xs font-semibold text-[var(--primary)] shrink-0">
-              ${state.enemyBarOpen ? "Breakpoints ▲" : "Breakpoints & Konter ▼"}
-            </span>
           </button>
 
-          <!-- Always-visible Enemy Strength & Kill Counter Overview -->
-          <div class="px-3.5 py-2.5 border-t border-[var(--border)] bg-[var(--content)] space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="space-y-1.5 min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <span class="px-2 py-0.5 rounded-full border font-bold ${ectx.tierClass}">${esc(ectx.tierLabel)}</span>
+          <!-- Always-visible Enemy Strength & Kill Counter Overview (stacked vertically on mobile portrait!) -->
+          <div class="px-3 sm:px-3.5 py-2.5 border-t border-[var(--border)] bg-[var(--content)] space-y-2.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+              <div class="w-full md:flex-1 md:min-w-0 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                  <span class="px-2 py-0.5 rounded-full border font-bold shrink-0 ${ectx.tierClass}">${esc(ectx.tierLabel)}</span>
                   <span class="font-bold mono-num text-[var(--foreground)]">Aktiv: ${ectx.enemyAlive} / ${ectx.total}</span>
                   <span class="text-[var(--muted-foreground)] mono-num">(Getötet: ${ectx.kills})</span>
                   ${ectx.isLotd && activeWp ? `<span class="px-2 py-0.5 rounded border border-[var(--warning)] text-[var(--warning)] font-semibold mono-num">Tisch: ~${ectx.lotdOnBoard} • Reserve: ${ectx.lotdReserve}</span>` : ""}
@@ -5122,7 +5126,7 @@
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="w-full md:w-auto flex flex-wrap items-center justify-between sm:justify-start gap-2 md:shrink-0 pt-1 md:pt-0 border-t md:border-t-0 border-[var(--border)]">
                 <div class="inline-flex items-center gap-1.5 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs">
                   <button type="button" data-enemy-kill="-1" aria-label="1 Kill rückgängig"
                     class="w-7 h-7 rounded border border-[var(--border)] bg-[var(--content)] font-bold cursor-pointer hover:opacity-80">−</button>
@@ -5914,32 +5918,32 @@
               </div>
             </div>
           ` : rs.iconBonus ? `
-            <div class="p-3 rounded-lg border border-[var(--success)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="space-y-0.5 min-w-0">
+            <div class="p-3 rounded-lg border border-[var(--success)] bg-[var(--content)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+              <div class="space-y-0.5 sm:min-w-0">
                 <div class="font-bold text-[var(--success)]">✓ Gunst der Dunklen Götter: +1 BP in Schritt B kassiert!</div>
                 <div class="text-[var(--foreground)]">Marker ist dauerhaft verdorben — dieser BP ist <strong>sofort in Schritt C</strong> nutzbar. In Schritt D darf der Ikonenträger sofort weiterziehen!</div>
               </div>
               <button type="button" data-icon-choice="reset"
-                class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-semibold cursor-pointer shrink-0">
+                class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-semibold cursor-pointer sm:shrink-0 self-start sm:self-auto">
                 Rückgängig (−1 BP)
               </button>
             </div>
           ` : `
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
               <span class="font-semibold text-[var(--foreground)]">✓ Geprüft: Kein unverdorbener Marker im Schritt „Bereit“ kontrolliert (0 Gratis-BP).</span>
               <button type="button" data-icon-choice="yes"
-                class="px-2.5 py-1 rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-semibold cursor-pointer shrink-0">
+                class="px-2.5 py-1.5 rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] font-semibold cursor-pointer sm:shrink-0 self-start sm:self-auto">
                 Doch +1 BP kassieren
               </button>
             </div>
           `
         ) : `
-          <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="min-w-0 flex-1">
+          <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+            <div class="w-full sm:min-w-0 sm:flex-1">
               <strong>Ikonenträger („Gunst der Dunklen Götter“):</strong> Passiert immer hier in <strong>Schritt B (Strategiephase)</strong>! In WP 1 steht er noch in deiner Landezone (0 Marker) — bewege ihn in Schritt D an M1, damit du <strong>zu Beginn von WP 2 in Schritt B</strong> sofort +1 BP bekommst.
             </div>
             <button type="button" data-icon-choice="${rs.iconBonus ? "reset" : "yes"}"
-              class="px-2.5 py-1 rounded border text-xs font-semibold cursor-pointer shrink-0 ${rs.iconBonus ? "border-[var(--success)] text-[var(--success)] bg-[var(--card)]" : "border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--card)]"}">
+              class="px-2.5 py-1.5 rounded border text-xs font-semibold cursor-pointer sm:shrink-0 self-start sm:self-auto ${rs.iconBonus ? "border-[var(--success)] text-[var(--success)] bg-[var(--card)]" : "border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--card)]"}">
               ${rs.iconBonus ? "✓ Sonderfall +1 BP (Rückgängig)" : "Sonderfall: Marker in Zone (+1 BP)"}
             </button>
           </div>
@@ -6764,12 +6768,12 @@
                 </div>
               ` : ""}
 
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
                 <span class="text-xs text-[var(--muted-foreground)]">
                   ${wpNum < 4 ? `Nach Abschluss geht es direkt weiter zu Wendepunkt ${wpNum + 1} (mit angepasster Strategie).` : "Nach WP 4 wird das komplette 21-SP-Endergebnis mit Primäreinsatz ausgewertet!"}
                 </span>
                 <button type="button" data-finish-round="${wpKey}"
-                  class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0 hover:opacity-90">
+                  class="w-full sm:w-auto text-center px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer sm:shrink-0 hover:opacity-90">
                   ${wpNum < 4 ? `✓ WP ${wpNum} abschließen → Weiter zu WP ${wpNum + 1} →` : "✓ WP 4 abschließen → Zur Gesamtauswertung →"}
                 </button>
               </div>
