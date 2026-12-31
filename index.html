@@ -1158,7 +1158,7 @@
       // Universal (11)
       {
         id: "verschiedene_granaten", cat: "Allgemein", name: "Verschiedene Granaten",
-        desc: "2 Granaten (Rauch 1 AP 6\": Verdeckt & D2→D1 ab >2\", W3 Akt. im Folge-WP • Blend 1 AP 6\": 2+ gültig / 3+ sonst → −1 APG).",
+        desc: "2 Granaten (Rauch 1 AP 6\": Verdeckt & D2→D1 ab >2\", W3 Akt. im Folge-WP • Blend 1 AP 6\" sichtb.: 2+ gültig / 3+ Defensiv → −1 APG für alle in 1\").",
         placeNote: null,
         subOptions: [
           { id: "smoke_smoke", label: "2× Rauch", smoke: 2, stun: 0 },
@@ -1178,12 +1178,12 @@
       },
       { id: "leichte_barrikade", cat: "Allgemein", name: "2× Leichte Barrikade", desc: "Leichte Deckung, sicherer WP-1-Vormarsch auf offenen Karten.", placeNote: "2× Barrikade im eigenen Gebiet (>2\" zu anderem Gelände/Türen)." },
       { id: "schwere_barrikade", cat: "Allgemein", name: "1× Schwere Barrikade", desc: "Schwere Deckung (Blockt auch Aussichtspunkte!).", placeNote: "1× Schwere Barrikade ≤4\" um deine Landezone (>2\" Abstand)." },
-      { id: "tragbare_barrikade", cat: "Allgemein", name: "1× Tragbare Barrikade", desc: "Mobiler Schild (+1 RW bis 2+ in Deckung); Mit Barrikade vorrücken (B −2\").", placeNote: "1× Tragbare Barrikade im eigenen Gebiet (>2\" Abstand)." },
-      { id: "leitern", cat: "Allgemein", name: "2× Leiter", desc: "1×/Aktion vertikales Klettern = 1\"! Knackt Höhen-/Defensiv-Camper.", placeNote: "2× Leiter im eigenen Gebiet an Gelände ≥2\" (>2\" Abstand, >1\" von Türen)." },
+      { id: "tragbare_barrikade", cat: "Allgemein", name: "1× Tragbare Barrikade", desc: "Mobiler Schild (+1 RW bis 2+ — nur von innen verbunden!); Vorrücken 1 AP (B −2\", kein Klettern/Fallen/Springen).", placeNote: "1× Tragbare Barrikade im eigenen Gebiet (>2\" Abstand)." },
+      { id: "leitern", cat: "Allgemein", name: "2× Leiter", desc: "1×/Aktion vertikales Klettern = 1\" (nur solange Leiter ganzen Aufstieg in KR!).", placeNote: "2× Leiter im eigenen Gebiet an Gelände ≥2\" (>2\" Abstand, >1\" von Türen)." },
       { id: "klingendraht", cat: "Allgemein", name: "1× Klingendraht", desc: "Überqueren in 1\" kostet +1\" Distanz (bremst Nahkampf-Schwärme).", placeNote: "1× Klingendraht im eigenen Gebiet (>2\" Abstand)." },
-      { id: "minen", cat: "Allgemein", name: "1× Minen", desc: "Löst in 1\" einmalig aus: W3+3 Schaden!", placeNote: "1× Minenmarker im eigenen Gebiet (>2\" zu Markern/Türen)." },
-      { id: "munitionsvorrat", cat: "Allgemein", name: "1× Munitionsvorrat", desc: "0 AP (1×/WP): 1 Attackenwürfel beim Schießen wiederholen.", placeNote: "1× Munitionsvorrat im eigenen Gebiet." },
-      { id: "voxanlage", cat: "Allgemein", name: "1× Voxanlage", desc: "+3\" Reichweite auf UNTERSTÜTZUNG-Regeln.", placeNote: "1× Voxanlage im eigenen Gebiet." },
+      { id: "minen", cat: "Allgemein", name: "1× Minen", desc: "Löst in 1\" einmalig aus (Achtung: auch bei eigenen Kämpfern!): W3+3 Schaden!", placeNote: "1× Minenmarker im eigenen Gebiet (>2\" zu Markern/Türen)." },
+      { id: "munitionsvorrat", cat: "Allgemein", name: "1× Munitionsvorrat", desc: "0 AP (1×/WP, ungebunden): bis nächster WP bei jedem Schießen (Datenkarten-Waffe) 1 Würfel wiederholen.", placeNote: "1× Munitionsvorrat im eigenen Gebiet." },
+      { id: "voxanlage", cat: "Allgemein", name: "1× Voxanlage", desc: "Solange kontrolliert: +3\" auf UNTERSTÜTZUNG-Regeln für eigene Kämpfer.", placeNote: "1× Voxanlage im eigenen Gebiet." },
       { id: "durchbruch_sprengladung", cat: "Allgemein", name: "Durchbruch-Sprengladung", desc: "1×/Gefecht: Durchbruch für 1 AP (4+ → −1 APG & W6/2 Sch. dahinter; nicht mit Schießen/Angreifen).", placeNote: "Nur für Indoor-Maps (Galgenschwärze / Gruftwelt)!" }
     ];
 
@@ -3208,11 +3208,12 @@
 
         if (gl.stun > 0) {
           const stunStar = remStun > 0 && ((wpNum >= 2 && (state.tacOp === "saeubern" || state.tacOp === "banner")) || wpNum >= 3);
+          const stunDetail = `≤6" sichtb. (+alle in 1"), 2+ gültig / 3+ Defensiv → −1 APG`;
           consumableActions.push({
             id: "blendgranate",
             key: "stun",
             label: "Blendgranate",
-            detail: `≤6" (+1"), 2+/3+ → −1 APG`,
+            detail: stunDetail,
             rem: remStun,
             max: gl.stun,
             depleted: remStun === 0,
@@ -3223,7 +3224,7 @@
               id: "blendgranate",
               consumableKey: "stun",
               label: "Blendgranate werfen",
-              detail: `≤6" (+1"), 2+/3+ → −1 APG • ${remStun} übrig`,
+              detail: `${stunDetail} • ${remStun} übrig`,
               star: stunStar
             });
           }
@@ -3231,7 +3232,7 @@
 
         if (gl.frag > 0 && (order === "offensiv" || teamRules.concealAllowsShoot)) {
           const fragStar = remFrag > 0 && (state.oppMode === "turtle" || state.mapType === "indoor");
-          const fragProfile = state.mapType === "indoor" ? `≤6" Expl. 2", 4A 4+ 2/4, T5+ (Indoor)` : `≤6" Expl. 2", 4A 4+ 2/4`;
+          const fragProfile = state.mapType === "indoor" ? `≤6" Expl. 2", Hagel, 4A 4+ 2/4, T5+ (Indoor)` : `≤6" Expl. 2", Hagel, 4A 4+ 2/4`;
           consumableActions.push({
             id: "fraggranate",
             key: "frag",
@@ -3255,11 +3256,12 @@
 
         if (gl.krak > 0 && (order === "offensiv" || teamRules.concealAllowsShoot)) {
           const krakStar = remKrak > 0 && opp.wounds >= 12;
+          const krakProfile = `≤6" D1, Hagel, 4A 4+ 4/5`;
           consumableActions.push({
             id: "sprenggranate",
             key: "krak",
             label: "Sprenggranate",
-            detail: `≤6" D1, 4A 4+ 4/5`,
+            detail: krakProfile,
             rem: remKrak,
             max: gl.krak,
             depleted: remKrak === 0,
@@ -3270,7 +3272,7 @@
               id: "sprenggranate",
               consumableKey: "krak",
               label: "Sprenggranate werfen",
-              detail: `≤6" D1, 4A 4+ 4/5 • ${remKrak} übrig`,
+              detail: `${krakProfile} • ${remKrak} übrig`,
               star: krakStar
             });
           }
@@ -3281,7 +3283,7 @@
           actions.push({
             id: "mit_barrikade",
             label: "Mit Barrikade vorrücken",
-            detail: `max. ${Math.min(teamRules.maxMoveInches, effMove - 2)}" mit Schild, kein Klettern`,
+            detail: `max. ${Math.min(teamRules.maxMoveInches, effMove - 2)}" (nur von innen verb.; kein Klettern/Fallen/Springen, >2" v. Ausr./Zugängen)`,
             star: false
           });
         }
