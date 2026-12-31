@@ -932,10 +932,10 @@
         effects: [
           {
             id: "schnell_melee",
-            trigger: "defense_melee",
-            condition: "nach Bew. in diesem WP",
-            headline: "Feind Nahkampf −1 Trefferwert",
-            detail: "Wenn du kämpfst oder zurückschlägst (und dich in diesem WP bewegt hast): Feind trifft im Nahkampf 1 schlechter (nicht kumulativ mit Verletzt).",
+            trigger: "attack_melee",
+            condition: "nach Bew. in diesem WP (nur aktiv!)",
+            headline: "Feind Nahkampf −1 Trefferwert (nur aktiv)",
+            detail: "Nur wenn DU aktiv kämpfst (NICHT beim Zurückschlagen!) und dich in diesem WP bewegt hast: Feind trifft im Nahkampf 1 schlechter (nicht kumulativ mit Verletzt).",
             scopeLabel: "Alle Kämpfer",
             appliesTo: { all: true }
           },
@@ -962,7 +962,7 @@
             trigger: "attack_shoot",
             condition: "gegen bereiten Feind",
             headline: "Fernkampf: Ausgewogen (1 Reroll)",
-            detail: "Schießt du auf einen noch bereiten Feind: 1 Attackenwürfel neu werfen (falls Waffe bereits Ausgewogen hat → Unablässig).",
+            detail: "Schießt du auf einen noch bereiten Feind: 1 Attackenwürfel neu werfen (Hinweis Grundregeln: doppeltes Ausgewogen stapelt nicht).",
             scopeLabel: "Alle Kämpfer",
             appliesTo: { all: true }
           },
@@ -1158,7 +1158,7 @@
       // Universal (11)
       {
         id: "verschiedene_granaten", cat: "Allgemein", name: "Verschiedene Granaten",
-        desc: "2 Granaten (Rauch 1 AP 6\" &/oder Blend 1 AP 6\", 2+ gültig / 3+ sonst: −1 APG).",
+        desc: "2 Granaten (Rauch 1 AP 6\": Verdeckt & D2→D1 ab >2\", W3 Akt. im Folge-WP • Blend 1 AP 6\": 2+ gültig / 3+ sonst → −1 APG).",
         placeNote: null,
         subOptions: [
           { id: "smoke_smoke", label: "2× Rauch", smoke: 2, stun: 0 },
@@ -1378,13 +1378,13 @@
       {
         badge: "2-Runden-Brücke",
         title: "Die „Rauch-Brücke“ ins Niemandsland",
-        body: "Wirf per Aktion oder kostenloser Defensiv-Gegenmaßnahme eine Rauchgranate (6\" Wurf, 1\" Radius = 2\" breite Säule, unendlich hoch) zwischen zwei Ruinen. Ziehe Gesalbter (10\") & Auserkorenen (9\") im Defensivbefehl in den Rauch oder auf 6\" vor den Feind — in WP 2 verdeckt ab >2\", in WP 3 garantierter Nahkampf!",
+        body: "Wirf per Aktion oder kostenloser Defensiv-Gegenmaßnahme eine Rauchgranate (≤6\" Wurf, 1\" horizontal ab Marker-Rand, unendlich hoch). Vollständig im Rauch gilt ab >2\" Verdeckt UND Durchdringend 2 → Durchdringend 1 (stapelt mit Unverrückbar!). Ziehe Gesalbten (10\") & Auserkorenen (9\") im Defensivbefehl hinein → in WP 3 garantierter Nahkampf! (Im Folge-WP im Schritt „Bereit“ W3 würfeln: Rauch verschwindet nach W3 Aktivierungen.)",
         tone: "primary"
       },
       {
         badge: "Schuss-Knacker #1 & #2",
         title: "Feuerball (Explosiv 2\") & Aussichtspunkt + Leiter",
-        body: "Explosiv 2\" (Lite-Regeln S. 3): Triff EIN gültiges Primärziel → alle sichtbaren Nachbarn in 2\" sind voll gültige Ziele, auch Defensiv hinter schwerer Deckung! • Leiter: Für 1\" vertikal auf einen Aussichtspunkt (≥2\" höher) → Defensiv hinter leichter Deckung ist sofort beschießbar (Feuerball Hagel = kein Deckungsschutz!).",
+        body: "Explosiv 2\": Triff EIN gültiges Primärziel → alle sichtbaren Nachbarn in 2\" sind voll gültige Ziele, auch Defensiv hinter schwerer Deckung! • Leiter + Aussichtspunkt (≥2\" höher): Gegen Offensiv-Ziele erhältst du Präzise 1 (ab ≥4\" Präzise 2). Defensiv hinter leichter Deckung ist beschießbar — Achtung: Ohne Hagel (z. B. Plasma) bekommt der Feind einen verbesserten Deckungsschutz (1 Krit-Save ODER 2 normale Saves); mit Feuerball (Hagel) entfällt er komplett!",
         tone: "primary"
       },
       {
@@ -2288,7 +2288,7 @@
         } else {
           order = isTurtle ? "OFFENSIV (SAFE)" : "OFFENSIV"; isStar = true;
           if (sp === "plasma") {
-            text = isTurtle ? `1" Leiter auf Aussichtspunkt (trifft Defensiv hinter Leicht!) ODER 2"-Deckungsbruch (1,1"–2,0" → Plasma → Sprint weg!).` : `Pop-Out: Move → Plasma (${opp.wounds === 12 ? "Überl. 6+6 = 12 Oneshot!" : "Heftig = Krit!"}) → Sprint hinter Sichtblocker!`;
+            text = isTurtle ? `1" Leiter auf Aussichtspunkt (Offensiv = Präzise 1/2; Defensiv hinter Leicht beschießbar, aber Ziel bekommt 1 Krit- oder 2 norm. Deckungs-Saves!) ODER 2"-Deckungsbruch (≤2" = kein Deckungs-Save → Plasma → Sprint weg!).` : `Pop-Out: Move → Plasma (${opp.wounds === 12 ? "Überl. 6+6 = 12 Oneshot!" : "Heftig = Krit!"}) → Sprint hinter Sichtblocker!`;
           } else if (sp === "melter") {
             text = `6"-Melter-Ambush (D2, V4): In Deckung vorrücken, auf ≤6" (oder ≤2" Deckungsbruch!) Panzerknacker → Sprint weg!`;
           } else {
@@ -2522,7 +2522,7 @@
               sourceName: "Mal: KHORNE (Zorniges Wüten)",
               trigger: "attack_melee",
               headline: "Nahkampfwaffen haben Heftig",
-              detail: "Ohne Krit im Nahkampf wird 1 normaler Erfolg automatisch zu einem Krit.",
+              detail: "Ohne Krit im Nahkampf wird 1 normaler Erfolg automatisch zu einem Krit (triggert Verheerend/Krit. D., aber NICHT Rüstungsbrechend/Peinigend).",
               badge: "KHORNE"
             });
           } else if (slot.mark === "TZEENTCH") {
@@ -2532,7 +2532,7 @@
               sourceName: "Mal: TZEENTCH (Empyreische Führung)",
               trigger: "attack_shoot",
               headline: "Fernkampfwaffen haben Heftig",
-              detail: "Ohne Krit beim Schießen wird 1 normaler Erfolg automatisch zu einem Krit.",
+              detail: "Ohne Krit beim Schießen wird 1 normaler Erfolg automatisch zu einem Krit (triggert Verheerend/Krit. D., aber NICHT Rüstungsbrechend/Peinigend).",
               badge: "TZEENTCH"
             });
           } else if (slot.mark === "UNGETEILT") {
@@ -2543,7 +2543,7 @@
               trigger: "passive",
               condition: "Ziel ≤6\"",
               headline: "Gegen Ziele ≤6\": Unablässig",
-              detail: "Beim Schießen, Kämpfen & Zurückschlagen gegen Feinde ≤6\": beliebig viele Attackenwürfel neu werfen.",
+              detail: "Beim Schießen, Kämpfen & Zurückschlagen gegen Feinde ≤6\": alle Ergebnisse EINER gewählten Augenzahl neu werfen (z. B. alle 1en oder alle 2en).",
               badge: "UNGETEILT"
             });
           }
@@ -2556,7 +2556,7 @@
               sourceName: "Dämon entfesseln (aktiv)",
               trigger: "defense_any",
               headline: "−1 Schaden bei jedem Treffer ≥4",
-              detail: "Normaler & kritischer Schaden von 4 oder mehr macht 1 Schaden weniger. Dämonenklaue: Unablässig + Tödlich 5+.",
+              detail: "Normaler & kritischer Schaden von 4 oder mehr macht 1 Schaden weniger. Dämonenklaue: Unablässig (1 Augenzahl neu) + Tödlich 5+.",
               badge: "DÄMON"
             });
           }
@@ -2578,7 +2578,7 @@
               sourceName: "Dämonische Aura & Seelenschlinger",
               trigger: "defense_melee",
               headline: "Zurückziehen auf 3+ blocken • Kill heilt W3+1 LP",
-              detail: "Feindl. Zurückziehen in Kontrollreichweite bei W6 3+ geblockt (AP verloren). Nach Nahkampf-Kill: W3+1 LP heilen.",
+              detail: "Feindl. Zurückziehen in Kontrollreichweite bei W6 3+ geblockt (AP werden zurückerstattet, aber kein Zurückziehen in dieser Akt./Gegenm.). Nach Nahkampf-Kill: W3+1 LP heilen.",
               badge: "3+ BLOCK"
             });
           }
@@ -3135,7 +3135,7 @@
             const base = w.name.replace(/\s*\([^)]*\)\s*$/, "");
             if (!shortNames.includes(base)) shortNames.push(base);
             if (w.wr.some(r => r.startsWith("Schwer"))) hasHeavy = true;
-            if (base === "Bolter" || base === "Boltpistole" || base === "Verderbte Boltpistole") hasBolter = true;
+            if (base === "Bolter" || base === "Boltpistole") hasBolter = true;
           });
           const notes = [];
           if (hasHeavy) notes.push("Schwer hier erlaubt!");
@@ -3173,7 +3173,7 @@
         actions.push({
           id: "positionswechsel",
           label: "Positionswechsel",
-          detail: `max. ${teamRules.maxMoveInches}" (nicht in Feind-KR${hasEquip("leitern") ? ", Leiter = 1\" vert." : ""})`,
+          detail: `max. ${teamRules.maxMoveInches}" inkl. Klettern/Zugänge (nicht in Feind-KR${hasEquip("leitern") ? ", Leiter = 1\" vert." : ""})`,
           star: wpNum === 1 || order === "defensiv" || slot.type === "ikonentraeger"
         });
 
@@ -3184,7 +3184,7 @@
             id: "rauchgranate",
             key: "smoke",
             label: "Rauchgranate",
-            detail: `≤6" Wurf, 1"-Rauchzone`,
+            detail: `≤6" Wurf, 1"-Zone • Verdeckt & D2→D1 (>2")`,
             rem: remSmoke,
             max: gl.smoke,
             depleted: remSmoke === 0,
@@ -3195,7 +3195,7 @@
               id: "rauchgranate",
               consumableKey: "smoke",
               label: "Rauchgranate werfen",
-              detail: `≤6" Wurf, 1"-Rauchzone • ${remSmoke} übrig`,
+              detail: `≤6" Wurf, 1"-Zone • Verdeckt & D2→D1 (>2") • ${remSmoke} übrig`,
               star: smokeStar
             });
           }
@@ -5876,7 +5876,7 @@
       // Build Step A Body
       const stepABody = `
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="text-[var(--muted-foreground)]">${esc(initRecText)}</span>
+          <span class="text-[var(--muted-foreground)]">${esc(initRecText)}${!isWp1 ? " • Gleichstand: Wer im Vor-WP KEINE Initiative hatte, entscheidet." : ""}</span>
           <span class="font-bold mono-num text-[var(--foreground)]">Aktuell: ${state.bp} BP</span>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -5974,7 +5974,7 @@
             <button type="button" data-rcheck="readySmoke"
               class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-left text-xs font-medium cursor-pointer bg-[var(--content)] ${rs.readySmoke ? "border-[var(--success)] text-[var(--success)]" : "border-[var(--border)] text-[var(--foreground)]"}">
               <span class="w-4 h-4 shrink-0 rounded border flex items-center justify-center text-xs font-bold ${rs.readySmoke ? "border-[var(--success)] bg-[var(--success)] text-[var(--background)]" : "border-[var(--border)] text-transparent"}">✓</span>
-              <span>Rauchgranaten W3 geprüft (1–2 weg / 3 bleibt)</span>
+              <span>Rauchgranaten W3 gewürfelt (nach W3 Aktivierungen weg)</span>
             </button>
           ` : ""}
         </div>
