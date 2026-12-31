@@ -588,14 +588,14 @@
       },
       sacred_ground: {
         id: "sacred_ground", num: 5, name: "Geweihter Boden (Sacred Ground)", action: "Entweihen (1 AP, ab WP 2)", actionAp: 1, wpMin: 2,
-        maxByWp: { wp1: 0, wp2: 3, wp3: 3, wp4: 3 },
-        rule: "Ende WP 2–4: kontroll. ungeweihte Marker werden geweiht → 1 SP je eigenem geweihten kontroll. Marker. Aktion Entweihen (1 AP, feindfrei) auf feindl. geweihtem Marker = sofort 1 SP.",
+        maxByWp: { wp1: 0, wp2: 3, wp3: 6, wp4: 6 },
+        rule: "Ende WP 2–4: kontroll. ungeweihte Marker werden geweiht → 1 SP je eigenem geweihten kontroll. Marker. Aktion Entweihen (1 AP, ab WP 2, feindfrei) auf feindl. geweihtem Marker = sofort 1 SP.",
         tip: "M1 & M2 früh in WP 2 weihen! Bei Entweihen muss der Marker komplett feindfrei sein — erst Feinde wegräumen, dann 1 AP Entweihen."
       },
       key_extraction: {
         id: "key_extraction", num: 6, name: "Schlüssel entfernen (Key Extraction)", action: "Schlüssel entfernen (1 AP, ab WP 2, 1×/Spiel)", actionAp: 1, wpMin: 2,
         maxByWp: { wp1: 0, wp2: 2, wp3: 2, wp4: 4 },
-        rule: "Aktion Schlüssel entfernen (1 AP, ab WP 2, 1×/Spiel) am Feindmarker = sofort 1 SP + Träger trägt Schlüssel (kein Sprinten!). Ende WP 2–4: mehr Marker = 1 SP. Spielende: Schlüssel beanspr. = 1 SP / kontroll. = 2 SP.",
+        rule: "Aktion Schlüssel entfernen (1 AP, ab WP 2, 1×/Spiel) am Feindmarker = sofort 1 SP + Träger trägt Schlüssel (kein Sprinten, kein Teleport >6\"). Ende WP 2–4: mehr Marker = 1 SP. Spielende: Schlüssel (oder Feindmarker) umkämpft = 1 SP / kontroll. = 2 SP.",
         tip: "Gesalbter (Slaanesh B 7\") oder Auserkorener holt den Schlüssel — Achtung: Träger darf nicht sprinten, mit RW 2+ & Rauch decken!"
       },
       signal_pulse: {
@@ -613,7 +613,7 @@
       sequence_code: {
         id: "sequence_code", num: 9, name: "Codesequenz (Sequence Code)", action: "Keine (Schritt „Bereit“ WP 2–4: Zahlen 1–6)", actionAp: 0, wpMin: 2,
         maxByWp: { wp1: 0, wp2: 0, wp3: 0, wp4: 6 },
-        rule: "Schritt „Bereit“ WP 2–4: Jeder legt eine Zahl 1–6 auf seinen Marker, Initiative auf Mitte (keine Zahl doppelt im WP). Ende WP: kontroll. Zahlen einsammeln. Spielende: längste lückenlose Zahlenstraße = SP (max. 6 SP)!",
+        rule: "Schritt „Bereit“ WP 2–4 (offen, ab Initiative-Spieler): Jeder legt 1 Zahl (1–6) auf seinen Marker, dann Initiative auf Mitte (keine Zahl doppelt im WP). Ende WP: kontroll. Zahlen einsammeln. Spielende: längste lückenlose Zahlenstraße = SP (max. 6 SP)!",
         tip: "Plane deine Zahlenstraße voraus (z. B. 1–2–3–4–5–6)! Sammle fehlende Zahlen gezielt über Ikonenträger (APG 4) & Blendgranate ein."
       },
       // Approved Ops 2025 (#4-#9)
@@ -650,7 +650,7 @@
       reboot: {
         id: "reboot", num: 9, name: "Neustart (Reboot)", action: "Neustart (2 AP, ab WP 2)", actionAp: 2, wpMin: 2,
         maxByWp: { wp1: 0, wp2: 3, wp3: 3, wp4: 3 },
-        rule: "Strateg. Manöver: 1 Marker wird für den WP inaktiv (geheime 1–3-Wahl). Aktion Neustart (2 AP) reaktiviert ihn. Ende WP 2–4: je kontroll. aktiver Marker = 1 SP.",
+        rule: "Beginn Manöver-Schritt (WP 1–4!): Jeder wählt geheim Marker 1–3 → 1 Marker ist für den WP inaktiv. Aktion Neustart (2 AP, ab WP 2) reaktiviert ihn. Ende WP 2–4: je kontroll. aktiver Marker = 1 SP.",
         tip: "Neustart kostet 2 AP (nicht als Gegenmaßnahme möglich!). Mit APG 3 kannst du trotzdem noch 1× bewegen oder kämpfen."
       },
       // Kill Team 3rd Ed (2024) unique Crit Ops (#4-#9)
@@ -707,7 +707,7 @@
         name: "Blutriten (Blood Rites)",
         label: "Blutriten (S&D • 1 AP)",
         actionAp: 1, actionName: "Blutritual", wpMin: 2, totalGoal: 6, goalUnit: "Schritte (3 blutig + 3 gesalbt)",
-        tip: "Strateg. Manöver WP 2: 3 Zeremonienmarker (>4\" Abstand). Feind-Kill ≤3\" → blutig (1 SP Spielende). Aktion Blutritual (1 AP) → gesalbt (+1 SP Spielende) = bis 6 SP!"
+        tip: "Strateg. Manöver WP 2: 3 Zeremonienmarker (>4\" Abstand). Feind-Kill ≤3\" → blutig (1 SP Spielende). Aktion Blutritual (1 AP, ungebunden, umkämpfen reicht!) → gesalbt (+1 SP Spielende) = bis 6 SP!"
       },
       trophaeen_26: {
         id: "trophaeen_26", pack: "ao2026", archetype: "Seek & Destroy",
@@ -721,7 +721,7 @@
         name: "Sucher (Seekers)",
         label: "Sucher (Security • 0 AP)",
         actionAp: 0, totalGoal: 6, goalUnit: "Sucher-Marker",
-        tip: "Strateg. Manöver WP 2–4: 3 eigene Marines benennen, Gegner wählt 2 als Sucher. Ende WP: je versch. Zielmarker von ungebundenem Sucher beansprucht = 1 SP (max. 2 SP/WP)."
+        tip: "Strateg. Manöver WP 2–4: 3 eigene Marines benennen, Gegner wählt 2 als Sucher. Ende WP: je versch. Zielmarker von ungebundenem Sucher umkämpft (Kontrolle nicht nötig!) = 1 SP (max. 2 SP/WP)."
       },
       perimeter_26: {
         id: "perimeter_26", pack: "ao2026", archetype: "Security",
@@ -758,7 +758,7 @@
         name: "Säubern & Sichern (Sweep & Clear)",
         label: "Säubern & Sichern (Seek & Destroy • 1 AP)",
         actionAp: 1, actionName: "Clear / Säubern", wpMin: 2, totalGoal: 6, goalUnit: "Sweep/Clear-SP",
-        tip: "Kill am Ziel = swept. Clear (1 AP, ab WP 2, ungebunden) via 3. AP oder freie Gegenmaßnahme = bis 2 SP/WP."
+        tip: "Kill am Ziel = swept (Kontrolle = 1 SP). Clear (1 AP, ab WP 2) zählt auf Mitte/Feindmarker (feindfrei) = 1 SP bzw. 2 SP wenn swept (max. 2 SP/WP)."
       },
       aufreiben: {
         id: "aufreiben", pack: "ao2025", archetype: "Seek & Destroy",
@@ -3083,7 +3083,7 @@
             actions.push({
               id: "tacop_blutritual",
               label: "Tac Op: Blutritual",
-              detail: "1 AP an blutigem Zeremonienmarker → gesalbt (+1 SP)",
+              detail: "1 AP an blutigem Zeremonienmarker (umkämpfen reicht!) → gesalbt (+1 SP)",
               star: (state.tacTrack && state.tacTrack.blooded > state.tacTrack.anointed)
             });
           } else {
@@ -5903,9 +5903,10 @@
         : "text-[var(--primary)]";
 
       // Build Step A Body
+      const hasInitCards = !getActivePack().hasScouting;
       const stepABody = `
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="text-[var(--muted-foreground)]">${esc(initRecText)}${!isWp1 ? " • Gleichstand: Wer im Vor-WP KEINE Initiative hatte, entscheidet." : ""}</span>
+          <span class="text-[var(--muted-foreground)]">${esc(initRecText)} • Gleichstand: Wer aktuell KEINE Initiative hat, entscheidet.${hasInitCards && wpNum <= 3 ? ` • Verlierer des Wurfs erhält +${wpNum}/−${wpNum}-Karte.` : ""}</span>
           <span class="font-bold mono-num text-[var(--foreground)]">Aktuell: ${state.bp} BP</span>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -5980,7 +5981,7 @@
             <strong class="text-[var(--primary)]">Crit-Op-Check in Schritt „Bereit“ (${esc(crit.name)}):</strong>
             ${state.critOp === "align_data"
               ? "Jeder Zielmarker, den du JETZT kontrollierst, wird automatisch gratis auf deine Seite ausgerichtet!"
-              : "Lege geheim eine Zahl (1–6) auf deinen Zielmarker (Initiative auf Mitte, keine Zahl doppelt in diesem WP)!"}
+              : "Offen (ab Initiative-Spieler): Jeder legt 1 Zahl (1–6) auf seinen Marker, dann Initiative auf Mitte (keine Zahl doppelt in diesem WP)!"}
           </div>
         ` : ""}
 
@@ -6148,9 +6149,18 @@
           </div>
         ` : ""}
 
-        ${wpNum === 2 && ["blutriten_26", "ritual_26", "perimeter_26", "eliminierung_26", "sucher_26"].includes(state.tacOp) ? `
+        ${((state.critOp === "stake_claim" && wpNum >= 2) || state.critOp === "reboot") ? `
+          <div class="p-2.5 rounded-lg border border-[var(--primary)] bg-[var(--content)] text-xs text-[var(--foreground)]">
+            <strong class="text-[var(--primary)]">★ Crit-Op-Manöver zu Beginn von Schritt C (${esc(crit.name)}):</strong>
+            ${state.critOp === "stake_claim"
+              ? "Ab Initiative-Spieler: 1 neuen Marker (jeder 1×/Spiel) + Anspruch wählen (Kontrollieren ODER Feindfrei)!"
+              : "Geheim Marker 1–3 mit Würfeln wählen & gleichzeitig aufdecken → gleicher Marker (sonst der 3.) ist diesen WP inaktiv!"}
+          </div>
+        ` : ""}
+
+        ${((wpNum === 2 && ["blutriten_26", "ritual_26", "perimeter_26"].includes(state.tacOp)) || (wpNum >= 2 && ["eliminierung_26", "sucher_26", "champion_24"].includes(state.tacOp))) ? `
           <div class="p-2.5 rounded-lg border border-[var(--warning)] bg-[var(--content)] text-xs text-[var(--foreground)]">
-            <strong class="text-[var(--warning)]">★ Tac-Op-Manöver in WP 2 Schritt C (${esc(TACOPS[state.tacOp].name)}):</strong>
+            <strong class="text-[var(--warning)]">★ Tac-Op-Manöver in WP ${wpNum} Schritt C (${esc(TACOPS[state.tacOp].name)}):</strong>
             ${esc(TACOPS[state.tacOp].tip)}
           </div>
         ` : ""}

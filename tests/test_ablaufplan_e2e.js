@@ -890,6 +890,42 @@ test("Killzones", "Indoor (Close Quarters): T5+ für Expl./Schwall/V(1\"), Grati
   assert.ok(!cGunStd.actions.some(a => a.id === "schott_kampf"), "Schott-Kampf darf nur auf Indoor erscheinen");
 });
 
+test("Approved Ops", "AO 2025 & 2026 Regeln: Sacred Ground WP3/4-Cap, wiederkehrende WP3/4-Gambits, Reboot WP1, Sequence Code offen & Initiative-Karten", () => {
+  const env = createAppEnv();
+  // 1. Sacred Ground WP caps (WP1=0, WP2=3, WP3=6, WP4=6)
+  assert.strictEqual(env.run(`getCritOpWpCap('sacred_ground', 'wp1')`), 0);
+  assert.strictEqual(env.run(`getCritOpWpCap('sacred_ground', 'wp2')`), 3);
+  assert.strictEqual(env.run(`getCritOpWpCap('sacred_ground', 'wp3')`), 6);
+  assert.strictEqual(env.run(`getCritOpWpCap('sacred_ground', 'wp4')`), 6);
+
+  // 2. Targeted for Elimination shows Tac-Op Gambit in WP 3 (not only WP 2) + Sequence Code Step B is open (not secret)
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.missionPack = 'ao2026';
+    state.critOp = 'sequence_code'; state.tacOp = 'eliminierung_26'; state.tab = 'wp3';
+    state.wp3.initClaimed = 'give'; state.wp3.readyAll = true; state.wp3.readyRwHand = true;
+    state.wp3.readySmoke = true; state.wp3.iconChecked = true;
+    state.wp3.stepExpanded = { a: true, b: true, c: true };
+    render();
+  `);
+  const wp3Html = env.domMap["app-main"].innerHTML;
+  assert.ok(wp3Html.includes("Tac-Op-Manöver in WP 3 Schritt C"), "Eliminierung-Gambit muss auch in WP 3 erscheinen");
+  assert.ok(wp3Html.includes("Offen (ab Initiative-Spieler)"), "Sequence Code muss offen ab Initiative-Spieler sein");
+  assert.ok(!wp3Html.includes("Lege geheim eine Zahl"), "Sequence Code darf nicht als geheim bezeichnet werden");
+  assert.ok(wp3Html.includes("+3/−3-Karte"), "Schritt A muss in WP 3 auf +3/−3-Initiative-Karte hinweisen");
+
+  // 3. Reboot (AO 2025) shows Crit-Op Gambit already in WP 1
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.missionPack = 'ao2025';
+    state.critOp = 'reboot'; state.tab = 'wp1';
+    state.wp1.initClaimed = 'give'; state.wp1.readyAll = true; state.wp1.readyRwHand = true; state.wp1.readySmoke = true;
+    state.wp1.stepExpanded = { a: true, c: true };
+    render();
+  `);
+  const wp1Reboot = env.domMap["app-main"].innerHTML;
+  assert.ok(wp1Reboot.includes("Crit-Op-Manöver zu Beginn von Schritt C"), "Reboot-Manöver muss bereits in WP 1 erscheinen");
+  assert.ok(wp1Reboot.includes("+1/−1-Karte"), "Schritt A muss in WP 1 auf +1/−1-Initiative-Karte hinweisen");
+});
+
 // Print summary report
 const passed = results.filter(r => r.status === "PASS");
 const failed = results.filter(r => r.status === "FAIL");
