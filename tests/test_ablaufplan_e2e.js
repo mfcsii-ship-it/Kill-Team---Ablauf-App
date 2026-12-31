@@ -855,6 +855,41 @@ test("App-Flow", "Tac Op im Ablaufplaner-HUD ist schreibgeschützt (kein Dropdow
   assert.ok(env.domMap["hud-tacop-label"].textContent.includes("Seek & Destroy"), "Archetyp muss im HUD-Label stehen");
 });
 
+test("Killzones", "Indoor (Close Quarters): T5+ für Expl./Schwall/V(1\"), Gratis-Durchbruch per Melter D2 & Schott-Kampf", () => {
+  const env = createAppEnv();
+  env.run(`
+    state = defaultState(); state.screen = 'planner'; state.tab = 'wp2';
+    state.mapType = 'indoor';
+    const gun = state.roster.find(s => s.type === 'schuetze');
+    gun.wargear.special = 'melter';
+    state.equip = ['geschuetzte_ruestung', 'explosivgranaten', 'boesartige_klingen', 'verschiedene_granaten'];
+    state.equipSub.explosivgranaten = 'frag_frag';
+    globalThis.__ak = state.roster.find(s => s.type === 'akolyth').slotId;
+    globalThis.__gun = gun.slotId;
+    state.wp2.opOrder[__gun] = 'offensiv';
+    render();
+  `);
+  // 1. Akolyth Feuerball (Expl. 2", V1(1")) gets T5+ (Indoor); Melter (V4 without distance) does NOT
+  const fbIndoor = env.run(`getWeaponsForSlot(getSlot(__ak), 'wp2').find(w => w.name === 'Feuerball').wr`);
+  const melterIndoor = env.run(`getWeaponsForSlot(getSlot(__gun), 'wp2').find(w => w.name === 'Melter').wr`);
+  assert.ok(fbIndoor.includes("T5+ (Indoor)"), "Feuerball muss auf Indoor T5+ (Indoor) erhalten");
+  assert.ok(!melterIndoor.includes("T5+ (Indoor)"), "Melter (V4 ohne Distanz) darf KEIN T5+ (Indoor) erhalten");
+
+  // 2. Melter Gunner gets free 1-AP Durchbruch (Melter D2) + Schott-Kampf + Frag T5+ (Indoor) on Indoor
+  const cGunIndoor = env.run(`getAvailableCounteractions(getSlot(__gun), 'wp2')`);
+  assert.ok(cGunIndoor.actions.some(a => a.id === "durchbruch_d2"), "Melter-Schütze muss Gratis-1-AP-Durchbruch auf Indoor haben");
+  assert.ok(cGunIndoor.actions.some(a => a.id === "schott_kampf"), "Schott-Kampf muss auf Indoor verfügbar sein");
+  assert.ok(cGunIndoor.consumableActions.find(a => a.id === "fraggranate").detail.includes("T5+ (Indoor)"), "Fraggranate muss auf Indoor T5+ zeigen");
+
+  // 3. Switching back to Standard removes T5+ (Indoor), Durchbruch D2, and Schott-Kampf
+  env.run(`state.mapType = 'standard'; render();`);
+  const fbStd = env.run(`getWeaponsForSlot(getSlot(__ak), 'wp2').find(w => w.name === 'Feuerball').wr`);
+  const cGunStd = env.run(`getAvailableCounteractions(getSlot(__gun), 'wp2')`);
+  assert.ok(!fbStd.includes("T5+ (Indoor)"), "Feuerball darf auf Standard kein T5+ (Indoor) haben");
+  assert.ok(!cGunStd.actions.some(a => a.id === "durchbruch_d2"), "Durchbruch D2 darf nur auf Indoor erscheinen");
+  assert.ok(!cGunStd.actions.some(a => a.id === "schott_kampf"), "Schott-Kampf darf nur auf Indoor erscheinen");
+});
+
 // Print summary report
 const passed = results.filter(r => r.status === "PASS");
 const failed = results.filter(r => r.status === "FAIL");

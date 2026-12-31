@@ -1184,7 +1184,7 @@
       { id: "minen", cat: "Allgemein", name: "1× Minen", desc: "Löst in 1\" einmalig aus: W3+3 Schaden!", placeNote: "1× Minenmarker im eigenen Gebiet (>2\" zu Markern/Türen)." },
       { id: "munitionsvorrat", cat: "Allgemein", name: "1× Munitionsvorrat", desc: "0 AP (1×/WP): 1 Attackenwürfel beim Schießen wiederholen.", placeNote: "1× Munitionsvorrat im eigenen Gebiet." },
       { id: "voxanlage", cat: "Allgemein", name: "1× Voxanlage", desc: "+3\" Reichweite auf UNTERSTÜTZUNG-Regeln.", placeNote: "1× Voxanlage im eigenen Gebiet." },
-      { id: "durchbruch_sprengladung", cat: "Allgemein", name: "Durchbruch-Sprengladung", desc: "1×/Gefecht: Durchbruch kostet −1 AP (min. 1 AP) auf Indoor-Maps.", placeNote: "Nur für Indoor-Maps (Galgenschwärze / Gruftwelt)!" }
+      { id: "durchbruch_sprengladung", cat: "Allgemein", name: "Durchbruch-Sprengladung", desc: "1×/Gefecht: Durchbruch für 1 AP (4+ → −1 APG & W6/2 Sch. dahinter; nicht mit Schießen/Angreifen).", placeNote: "Nur für Indoor-Maps (Galgenschwärze / Gruftwelt)!" }
     ];
 
     // =========================================================================
@@ -1384,13 +1384,13 @@
       {
         badge: "Schuss-Knacker #1 & #2",
         title: "Feuerball (Explosiv 2\") & Aussichtspunkt + Leiter",
-        body: "Explosiv 2\": Triff EIN gültiges Primärziel → alle sichtbaren Nachbarn in 2\" sind voll gültige Ziele, auch Defensiv hinter schwerer Deckung! • Leiter + Aussichtspunkt (≥2\" höher): Gegen Offensiv-Ziele erhältst du Präzise 1 (ab ≥4\" Präzise 2). Defensiv hinter leichter Deckung ist beschießbar — Achtung: Ohne Hagel (z. B. Plasma) bekommt der Feind einen verbesserten Deckungsschutz (1 Krit-Save ODER 2 normale Saves); mit Feuerball (Hagel) entfällt er komplett!",
+        body: "Explosiv 2\": Triff EIN gültiges Primärziel → alle sichtbaren Nachbarn in 2\" sind voll gültige Ziele, auch Defensiv hinter schwerer Deckung! (Volkus-Festung: Ziele komplett in einer Festung auf Boden/Feuerstufe geben Explosiv, Schwall & V(1\") automatisch Tödlich 5+!) • Leiter + Aussichtspunkt (≥2\" höher): Gegen Offensiv-Ziele erhältst du Präzise 1 (ab ≥4\" Präzise 2). Defensiv hinter leichter Deckung ist beschießbar — ohne Hagel (z. B. Plasma) bekommt der Feind einen verbesserten Deckungsschutz (1 Krit-Save ODER 2 normale Saves); mit Feuerball (Hagel) entfällt er komplett!",
         tone: "primary"
       },
       {
         badge: "Schuss-Knacker #3 & #4",
         title: "2-Zoll-Deckungsbruch & Indoor-Luken",
-        body: "Lite-Regeln S. 2: Innerhalb von 2\" zum Schützen gibt es KEINE Deckung! Auf 1,1\"–2,0\" heranlaufen → Plasma-Schuss → Sprinten weg! • Auf Indoor-Maps öffnet niemals der Angreifer die Luke: Erst Defensiv-Marine „Schott bedienen (1 AP)“ + Sprinten aus Sicht (oder Rauch), dann erst chargen!",
+        body: "Innerhalb von 2\" zum Schützen gibt es KEINE Deckung! Auf 1,1\"–2,0\" heranlaufen → Plasma-Schuss → Sprinten weg! • Indoor (Galgenschwärze/Gruftwelt): „Schott bedienen (1 AP)“ geht mitten in einer Bewegung/Sprinten (Rest-Zoll danach nutzbar!). Explosiv, Schwall & V(1\") erhalten Indoor immer Tödlich 5+! Wichtig: Abstände & Auren (Grausiges Zeichen, Heilung) niemals durch Wände messen — immer kürzester Weg herum!",
         tone: "success"
       }
     ];
@@ -2104,6 +2104,11 @@
             w.c = Math.min(7, w.c + 1);
           } else {
             w.wr.push("1. Hit +1 Sch.");
+          }
+        }
+        if (state.mapType === "indoor" && w.type === "ranged" && !w.wr.includes("T5+") && !w.wr.includes("T5+ (Indoor)")) {
+          if (w.wr.some(r => r.startsWith("Expl.") || r.startsWith("Schwall") || /^V\d+\(\d+"/.test(r))) {
+            w.wr.push("T5+ (Indoor)");
           }
         }
         list.push(w);
@@ -3225,12 +3230,13 @@
         }
 
         if (gl.frag > 0 && (order === "offensiv" || teamRules.concealAllowsShoot)) {
-          const fragStar = remFrag > 0 && state.oppMode === "turtle";
+          const fragStar = remFrag > 0 && (state.oppMode === "turtle" || state.mapType === "indoor");
+          const fragProfile = state.mapType === "indoor" ? `≤6" Expl. 2", 4A 4+ 2/4, T5+ (Indoor)` : `≤6" Expl. 2", 4A 4+ 2/4`;
           consumableActions.push({
             id: "fraggranate",
             key: "frag",
             label: "Fraggranate",
-            detail: `≤6" Expl. 2", 4A 4+ 2/4`,
+            detail: fragProfile,
             rem: remFrag,
             max: gl.frag,
             depleted: remFrag === 0,
@@ -3241,7 +3247,7 @@
               id: "fraggranate",
               consumableKey: "frag",
               label: "Fraggranate werfen",
-              detail: `≤6" Expl. 2", 4A 4+ 2/4 • ${remFrag} übrig`,
+              detail: `${fragProfile} • ${remFrag} übrig`,
               star: fragStar
             });
           }
@@ -3280,14 +3286,27 @@
           });
         }
 
-        // Indoor-spezifische Aktionen
+        // Indoor-spezifische Aktionen (Galgenschwärze / Gruftwelt)
+        const hasFreeBreachD2 = weapons.some(w => (w.wr.includes("D2") || w.wr.includes("Krit. D2")) && !w.wr.some(r => r.startsWith("Expl.") || r.startsWith("Schwall")));
+        if (state.mapType === "indoor" && hasFreeBreachD2) {
+          if (isMissionAllowed("durchbruch")) {
+            actions.push({
+              id: "durchbruch_d2",
+              label: "Durchbruch (Melter D2)",
+              detail: "Gratis 1 AP (Gruftwelt-Wand: 4+ → −1 APG & W6/2 Sch.; kein Schießen/Angreifen)",
+              star: true
+            });
+          } else {
+            blocked.push("Durchbruch (blockiert)");
+          }
+        }
         if (state.mapType === "indoor" && maxBreach > 0) {
           if (isMissionAllowed("durchbruch")) {
             consumableActions.push({
               id: "durchbruch",
               key: "breach",
               label: "Durchbruch-Ladung",
-              detail: "1×/Gef. durch Wand",
+              detail: "1×/Gef. (4+ → −1 APG + Sch.)",
               rem: remBreach,
               max: maxBreach,
               depleted: remBreach === 0,
@@ -3298,11 +3317,11 @@
                 id: "durchbruch",
                 consumableKey: "breach",
                 label: "Durchbruch (Sprengladung)",
-                detail: `1×/Gef. durch Wand (${remBreach} übrig)`,
+                detail: `1×/Gef. (4+ → −1 APG + Sch.; ${remBreach} übrig)`,
                 star: true
               });
             }
-          } else {
+          } else if (!hasFreeBreachD2) {
             blocked.push("Durchbruch (blockiert)");
           }
         }
@@ -3311,11 +3330,19 @@
             actions.push({
               id: "schott_bedienen",
               label: "Schott bedienen",
-              detail: "Indoor-Tür öffnen / schließen",
+              detail: "Öffnen/Schließen in KR (in Aktivierung auch während Bewegung/Sprinten)",
               star: false
             });
           } else {
             blocked.push("Schott bedienen (blockiert)");
+          }
+          if (weapons.some(w => w.type === "melee")) {
+            actions.push({
+              id: "schott_kampf",
+              label: "Schott-Kampf",
+              detail: "Basis am off. Schott → Nahkampf gg. Feind ≤2\" dahinter (zählt als Kämpfen)",
+              star: ["gesalbter", "auserkorener", "champion", "marterkralle", "schlaechter"].includes(slot.type)
+            });
           }
         }
 
