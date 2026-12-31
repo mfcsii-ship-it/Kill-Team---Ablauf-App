@@ -19,6 +19,7 @@ const scriptCode = scriptMatch[1];
 function makeEl(id, extra = {}) {
   const classes = new Set();
   const listeners = {};
+  const attrs = {};
   const el = Object.assign({
     id,
     textContent: "",
@@ -27,6 +28,9 @@ function makeEl(id, extra = {}) {
     className: "",
     disabled: false,
     dataset: {},
+    style: {},
+    setAttribute: (k, v) => { attrs[k] = String(v); },
+    getAttribute: (k) => attrs[k] || null,
     classList: {
       add: (...cs) => cs.forEach(c => classes.add(c)),
       remove: (...cs) => cs.forEach(c => classes.delete(c)),
@@ -51,6 +55,8 @@ function makeEl(id, extra = {}) {
 
 function createAppEnv(opts = {}) {
   const staticIds = [
+    "warp-dream-overlay", "warp-dream-stage", "warp-dream-embers",
+    "warp-dream-caption", "warp-dream-flash", "warp-dream-bar", "btn-skip-dream",
     "sticky-mini-hud", "mini-wp", "mini-bp", "mini-sp", "mini-rw", "mini-enemies",
     "mini-bp-dec", "mini-bp-inc", "mini-goto-summary",
     "app-notice", "app-notice-text", "btn-notice-close", "app-header",
@@ -63,6 +69,10 @@ function createAppEnv(opts = {}) {
   ];
   const domMap = {};
   staticIds.forEach(id => { domMap[id] = makeEl(id); });
+
+  let nextTimerId = 1;
+  const fakeTimers = new Map();
+  let fakeNow = 0;
 
   const dynamicMap = {};
   const dynSelectors = {};
@@ -78,6 +88,12 @@ function createAppEnv(opts = {}) {
   const sandbox = {
     console: { log: () => {}, warn: () => {}, error: () => {} },
     Math, Number, String, Boolean, Array, Object, Set, Map, JSON, Date, RegExp, parseInt, parseFloat, isNaN,
+    setTimeout: (fn, ms) => {
+      const id = nextTimerId++;
+      fakeTimers.set(id, { fn, at: fakeNow + Math.max(0, Number(ms) || 0) });
+      return id;
+    },
+    clearTimeout: (id) => { fakeTimers.delete(id); },
     navigator: opts.noClipboard ? {} : {
       clipboard: {
         writeText: (txt) => {
@@ -119,6 +135,26 @@ function createAppEnv(opts = {}) {
   vm.createContext(sandbox);
   vm.runInContext(scriptCode, sandbox);
 
+  const advanceTime = (ms) => {
+    const target = fakeNow + ms;
+    while (true) {
+      let nextId = null;
+      let nextAt = Infinity;
+      for (const [id, entry] of fakeTimers.entries()) {
+        if (entry.at <= target && entry.at < nextAt) {
+          nextAt = entry.at;
+          nextId = id;
+        }
+      }
+      if (nextId === null) break;
+      const entry = fakeTimers.get(nextId);
+      fakeTimers.delete(nextId);
+      fakeNow = entry.at;
+      entry.fn();
+    }
+    fakeNow = target;
+  };
+
   return {
     sandbox,
     domMap,
@@ -128,6 +164,7 @@ function createAppEnv(opts = {}) {
     setThrowStorage: (v) => { throwStorage = v; },
     setClipboardError: (v) => { clipboardError = v; },
     getLastCopied: () => lastCopied,
+    advanceTime,
     triggerWindowLoad: () => (windowListeners.load || []).forEach(fn => fn()),
     run: (expr) => vm.runInContext(expr, sandbox),
     registerDyn: (id, sel, extra = {}) => {
@@ -924,6 +961,56 @@ test("Approved Ops", "AO 2025 & 2026 Regeln: Sacred Ground WP3/4-Cap, wiederkehr
   const wp1Reboot = env.domMap["app-main"].innerHTML;
   assert.ok(wp1Reboot.includes("Crit-Op-Manöver zu Beginn von Schritt C"), "Reboot-Manöver muss bereits in WP 1 erscheinen");
   assert.ok(wp1Reboot.includes("+1/−1-Karte"), "Schritt A muss in WP 1 auf +1/−1-Initiative-Karte hinweisen");
+});
+
+test("App-Flow", "Start-Animation (Warp-Traumsequenz): 4 eingebettete Warhammer-Szenen, schnelle Wechsel (3–5s), transparenter Ausklang & Skip", () => {
+  const env = createAppEnv();
+  const dur = env.run(`WARP_DREAM_DURATION_MS`);
+  assert.ok(dur >= 3000 && dur <= 5000, `Dauer muss zwischen 3000–5000 ms liegen (war ${dur})`);
+  const scenes = env.run(`WARP_DREAM_SCENES`);
+  assert.strictEqual(scenes.length, 4, "Es müssen genau 4 Kriegs-Traumszenen vorhanden sein");
+  scenes.forEach((sc, i) => {
+    assert.ok(sc.img.startsWith("data:image/webp;base64,") && sc.img.length > 5000, `Szene ${i} muss eingebettetes WebP-Bild enthalten`);
+  });
+
+  // Trigger Start button -> overlay becomes active immediately & switches through all 4 scenes
+  const btnStart = env.registerDyn("btn-start-app", null);
+  env.run(`bindDynamicEvents();`);
+  btnStart.dispatch("click");
+
+  const overlay = env.domMap["warp-dream-overlay"];
+  const caption = env.domMap["warp-dream-caption"];
+  assert.strictEqual(overlay.classList.contains("is-active"), true, "Warp-Dream-Overlay muss beim Start aktiv werden");
+  assert.strictEqual(overlay.getAttribute("aria-hidden"), "false");
+  assert.strictEqual(env.run(`_warpDreamState.activeSceneIndex`), 0);
+  assert.ok(caption.textContent.includes("MAKROPOLE"));
+  assert.ok(env.domMap["warp-dream-stage"].innerHTML.includes("data-dream-slide=\"3\""));
+
+  // Rapid scene cuts at 820ms, 1640ms, 2460ms
+  env.advanceTime(950);
+  assert.strictEqual(env.run(`_warpDreamState.activeSceneIndex`), 1);
+  assert.ok(caption.textContent.includes("LEGION"));
+
+  env.advanceTime(820);
+  assert.strictEqual(env.run(`_warpDreamState.activeSceneIndex`), 2);
+  assert.ok(caption.textContent.includes("STAHL"));
+
+  env.advanceTime(820);
+  assert.strictEqual(env.run(`_warpDreamState.activeSceneIndex`), 3);
+  assert.ok(caption.textContent.includes("GÖTTER"));
+
+  // Dissolve starts around 3270ms and finishes cleanly by 4000ms
+  env.advanceTime(800);
+  assert.strictEqual(overlay.classList.contains("is-exiting"), true, "Transparenter Ausklang (is-exiting) muss starten");
+  env.advanceTime(750);
+  assert.strictEqual(overlay.classList.contains("is-active"), false, "Overlay muss nach spätestens 4s sauber beendet sein");
+  assert.strictEqual(overlay.getAttribute("aria-hidden"), "true");
+
+  // Re-trigger and test instant Skip button
+  env.run(`playWarpDreamSequence();`);
+  assert.strictEqual(overlay.classList.contains("is-active"), true);
+  env.domMap["btn-skip-dream"].dispatch("click");
+  assert.strictEqual(overlay.classList.contains("is-active"), false, "Skip-Button muss Traumsequenz sofort beenden");
 });
 
 // Print summary report
